@@ -2,35 +2,8 @@
 
 > Material didático e de consulta sobre a linguagem Java, a plataforma e o ecossistema.
 > Escrito para programadores iniciantes e intermediários, com tabelas, exemplos executáveis
-> e notas de armadilhas comuns. Referência principal: **Java 25 (LTS)**, com recursos
-> modernos (`var`, `record`, `sealed`, pattern matching, virtual threads) destacados ao
-> longo do texto e menções às versões seguintes (Java 26 e 27) na linha do tempo.
-
-## Sumário
-
-1. Visão geral da linguagem e da plataforma
-2. Estrutura de um programa Java
-3. Sintaxe, literais e operadores
-4. Tipos de dados
-5. Variáveis, escopo e inicialização
-6. Controle de fluxo
-7. Orientação a objetos
-8. Exceções e tratamento de erros
-9. Coleções e estruturas de dados
-10. Programação funcional, lambdas e Streams
-11. Datas e horas (java.time)
-12. Entrada e saída (I/O e NIO)
-13. Concorrência e threads
-14. Anotações e reflexão
-15. Módulos (JPMS)
-16. JVM, memória e desempenho
-17. Testes automatizados
-18. Ferramentas, compilação e build
-19. Boas práticas, padrões e armadilhas
-20. Palavras-chave e termos da linguagem
-21. Glossário
-22. Erros comuns de compilação e execução
-23. Cheat sheet
+> e notas de armadilhas comuns. Referência principal: **Java 8 (JDK 8, 2014)**, com
+> lambdas, Streams, `Optional`, `java.time` e métodos `default` no centro do texto.
 
 ---
 
@@ -47,9 +20,9 @@ participação do ecossistema aberto via OpenJDK). Características centrais:
 - **Gerenciada**: a memória de objetos é liberada automaticamente pelo *garbage
   collector*; não há `free` manual.
 - **Orientada a objetos** (com suporte a programação funcional desde o Java 8).
-- **Multi-thread** desde o início, com concorrência modernizada por virtual threads.
-- **Verbosidade controlável**: recursos modernos (`var`, `record`, `sealed`, switch
-  expressions) reduzem o código repetitivo sem abrir mão da segurança de tipos.
+- **Multi-thread** desde o início, com `java.util.concurrent` para concorrência.
+- **Verbosidade controlável**: generics, lambdas e Streams reduzem o código repetitivo
+  sem abrir mão da segurança de tipos.
 
 ### 1.2 Plataforma e execução: JDK, JRE, JVM e bytecode
 
@@ -57,7 +30,7 @@ participação do ecossistema aberto via OpenJDK). Características centrais:
 |---|---|---|
 | **JVM** | Máquina virtual que executa bytecode | Interpretador, JIT, garbage collector |
 | **JRE** | Ambiente de execução | JVM + bibliotecas padrão |
-| **JDK** | Kit de desenvolvimento | JRE + `javac`, `jar`, `javadoc`, `jshell`, `jcmd`... |
+| **JDK** | Kit de desenvolvimento | JRE + `javac`, `jar`, `javadoc`, `javap`, `keytool`... |
 
 Fluxo de execução:
 
@@ -71,8 +44,9 @@ o mesmo `.class` roda em Windows, Linux e macOS sem recompilar.
 
 Onde encontrar:
 
-- `javac --version` e `java --version` mostram a versão do JDK.
-- Desde o Java 11, o JDK não exige um JRE separado para rodar ferramentas.
+- `javac -version` e `java -version` mostram a versão do JDK.
+- Nesta versão o JDK instala as ferramentas de linha de comando (`javac`, `jar`,
+  `javadoc`...) e também a JRE usada para executar as aplicações.
 
 ### 1.3 Ecossistema e ferramentas
 
@@ -95,25 +69,15 @@ Onde encontrar:
 | 5 | 2004 | Generics, anotações, enum, autoboxing, varargs, for-each |
 | 7 | 2011 | `try`-with-resources, `String` no `switch`, diamond, NIO.2 |
 | 8 | 2014 | Lambdas, Streams, `Optional`, `java.time`, métodos `default` |
-| 9 | 2017 | Módulos (JPMS), `jshell`, `List.of` |
-| 11 | 2018 | LTS: `var` em lambdas, novo `HttpClient`, novos métodos de `String` |
-| 14 | 2020 | Switch expressions estáveis, `record` (preview) |
-| 15 | 2020 | Text blocks estáveis |
-| 16 | 2021 | `record` estável, pattern matching para `instanceof` |
-| 17 | 2021 | LTS: `sealed`, `permits`, records |
-| 21 | 2023 | LTS: virtual threads, pattern matching em `switch`, record patterns, sequenced collections |
-| 22 | 2024 | FFM API final (`java.lang.foreign`), variáveis e padrões sem nome (`_`), constructors flexíveis (preview) |
-| 24 | 2025 | Security Manager permanentemente desabilitado (JEP 486), melhorias em JFR e FFM |
-| 25 | 2025 | LTS: `import module`, arquivos-fonte compactos, `ScopedValue` final, corpos flexíveis de construtores, compact object headers |
 
-> Desde o Java 10 há releases a cada seis meses (março e setembro) e uma versão **LTS**
-> a cada dois anos (8, 11, 17, 21, 25). Para produção, use a LTS mais recente compatível
-> com suas bibliotecas.
+> O Java 8 (2014) é uma versão **LTS** (*Long-Term Support*), amplamente usada em produção
+> e base de muitos frameworks. Para quem trabalha nessa linha, mantenha-se na série 8 e
+> nas atualizações de correção da distribuição escolhida.
 
 ### 1.5 Convenções e estilo
 
 - **Pacotes**: minúsculas, domínio invertido (`com.noturno.docs.api`).
-- **Classes, interfaces, records, enums**: `PascalCase` (`MinhaClasse`).
+- **Classes, interfaces, enums**: `PascalCase` (`MinhaClasse`).
 - **Métodos e variáveis**: `camelCase` (`calcularTotal`).
 - **Constantes**: `UPPER_SNAKE_CASE` (`MAX_RETRIES`).
 - **Parâmetros de tipo**: letra maiúscula (`T`, `E`, `K`, `V`).
@@ -127,23 +91,19 @@ O **OpenJDK** é a implementação de referência (código aberto); distribuiç�
 e **Oracle JDK** fornecem builds testados e atualizações de segurança. Para a maioria dos
 projetos, qualquer distribuição OpenJDK compatível com a versão alvo é suficiente.
 
-Cada recurso passa por um **JEP** (*JDK Enhancement Proposal*): pode começar como
-*incubator* ou *preview* (`--enable-preview`, sujeito a mudanças) até ser finalizado.
-Antes de usar um recurso preview em produção, confirme o suporte da sua distribuição e
-o impacto de recompilar ao atualizar o JDK.
+Cada recurso passa por um **JEP** (*JDK Enhancement Proposal*): a proposta especifica o
+recurso, seu escopo e as mudanças de compatibilidade antes de ele ser incorporado ao JDK.
 
 ```bash
-java --version
-javac --version
-java --list-modules                       # módulos disponíveis
-javac --release 21 -Xlint:all -Werror App.java
+java -version
+javac -version
+javac -source 8 -target 8 -Xlint:all -Werror App.java
 ```
 
-- `--release N` compila contra a API pública do JDK N (mesmo rodando em JDK mais novo),
-  evitando usar acidentalmente APIs de versões posteriores.
+- `-source 8 -target 8` fixam a versão da linguagem e o formato do bytecode (8), ajudando
+  a manter a compatibilidade com o ambiente de produção.
 - `-Xlint:all` ativa avisos úteis; `-Werror` transforma avisos em erro.
-- `--enable-preview` habilita recursos em preview; o bytecode gerado só roda no mesmo
-  JDK (ou posterior com o mesmo estágio de preview).
+- Mantenha o mesmo JDK 8 em desenvolvimento e produção para evitar surpresas de versão.
 
 ---
 
@@ -160,20 +120,6 @@ public class HelloWorld {
     }
 }
 ```
-
-Desde o Java 25, arquivos-fonte compactos (JEP 512) permitem algo como em `Hello.java`:
-
-```java
-import module java.base;
-
-void main() {
-    System.out.println("Olá, mundo!");
-}
-```
-
-Não há declaração de classe nem `public static`: o compilador gera uma classe implícita
-e o arquivo pode ser executado diretamente com `java Hello.java`. O formato tradicional
-continua sendo a base de projetos maiores.
 
 ### 2.2 Pacotes e imports
 
@@ -207,10 +153,6 @@ public static void main(String[] args) { }
 - `void`: não retorna valor.
 - `String[] args`: argumentos da linha de comando.
 
-A partir do Java 21 é possível iniciar programas com métodos `main` de instância em
-classes simples (JEP 445/463/477/512, estabilizado no 25), mas o formato tradicional
-continua válido.
-
 ### 2.5 Compilar e executar
 
 ```bash
@@ -239,20 +181,6 @@ public static void main(String[] args) {
   configuração simples, nunca para segredos (visíveis na linha de comando).
 - `System.getenv` lê variáveis de ambiente; é o lugar adequado para segredos em produção.
 - `args` nunca é `null`, mas pode estar vazio; valide `args.length` antes de indexar.
-
-### 2.7 import de módulos (Java 25)
-
-Além de `import` por classe ou wildcard, o Java 25 permite importar os pacotes
-exportados de um módulo inteiro (JEP 511):
-
-```java
-import module java.base;    // List, Map, String, Files...
-import module java.sql;     // Connection, DriverManager (e transitivos)
-```
-
-Ele substitui listas longas de imports e funciona tanto em arquivos com classes
-quanto em arquivos-fonte compactos. Use com moderação: `import module java.base;`
-traz centenas de nomes e pode mascarar conflitos de nomes simples.
 
 ---
 
@@ -304,16 +232,6 @@ public String saudar(String nome) { return "Olá, " + nome; }
 
 Sequências de escape: `\n` nova linha, `\t` tabulação, `\r` retorno, `\\` barra,
 `\"` aspas duplas, `\'` aspas simples, `\uXXXX` caractere Unicode.
-
-Text blocks (Java 15+):
-
-```java
-String sql = """
-    SELECT id, nome
-    FROM cliente
-    WHERE ativo = true
-    """;
-```
 
 ### 3.4 Operadores
 
@@ -404,8 +322,6 @@ Outras notas:
 - `1.0 / 0.0` resulta em `Infinity`; `1 / 0` lança `ArithmeticException`.
 - `i += 1L` compila mesmo com `int i`: a atribuição composta insere um cast implícito
   (`i = (int)(i + 1L)`), podendo perder dados sem aviso.
-- Em text blocks, a indentação comum é removida; `\s` preserva um espaço no fim da
-  linha e `\` no fim da linha suprime a quebra de linha.
 - Sequências `\uXXXX` são processadas **antes** da análise léxica: `"\u000A"` vira uma
   quebra de linha literal dentro da string e não compila.
 
@@ -432,12 +348,12 @@ Java tem **tipos primitivos** (valores) e **tipos de referência** (objetos e ar
 > antes do uso, senão o compilador reclama de "variable might not have been initialized".
 
 A descrição detalhada de cada palavra (`boolean`, `int`, `char`...) está no
-[capítulo 20](#20-palavras-chave-e-termos-da-linguagem).
+[capítulo 19](#19-palavras-chave-e-termos-da-linguagem).
 
 ### 4.2 Tipos de referência
 
 Guardam a **referência** (endereço) de um objeto no heap: instâncias de classes,
-interfaces, arrays, enums, records, `String` e `null`.
+interfaces, arrays, enums, `String` e `null`.
 
 ```java
 String a = "java";
@@ -489,20 +405,14 @@ Literais são reaproveitados do *string pool*.
 | `compareTo(s)` | ordem lexicográfica |
 | `replace(a, b)` | troca todas as ocorrências |
 | `split(regex)` | divide por expressão regular |
-| `strip()`, `trim()` | remove espaços nas pontas (`strip` entende Unicode) |
-| `isBlank()` | vazio ou só espaços |
-| `repeat(n)` | repete |
-| `lines()` | stream de linhas |
+| `trim()` | remove espaços nas pontas |
 | `join(delim, itens...)` | junta pedaços |
 | `format(fmt, args)` | formata (`%s`, `%d`, `%.2f`) |
-| `formatted(args)` | instância de `format` |
-| `toCharArray()`, `chars()` | acesso a caracteres |
-| `transform(f)` | aplica uma função |
-| `indent(n)` | ajusta indentação |
+| `toCharArray()`, `chars()`, `codePoints()` | acesso a caracteres |
 
 ```java
 String nome = "  Ana Maria  ";
-String limpo = nome.strip();
+String limpo = nome.trim();
 System.out.println(limpo.toUpperCase()); // ANA MARIA
 System.out.println(String.join(", ", "a", "b", "c")); // a, b, c
 ```
@@ -571,8 +481,11 @@ public enum Status {
 
 Status s = Status.ATIVO;
 switch (s) {
-    case ATIVO -> System.out.println("Em uso");
-    default -> System.out.println("Parado");
+    case ATIVO:
+        System.out.println("Em uso");
+        break;
+    default:
+        System.out.println("Parado");
 }
 ```
 
@@ -581,32 +494,7 @@ switch (s) {
 - Enums podem ter campos, construtores (sempre privados), métodos e implementar interfaces.
 - `EnumSet`/`EnumMap` são as coleções mais eficientes para enums.
 
-### 4.8 Records
-
-Classes imutáveis de dados. O compilador gera construtor, acessores, `equals`,
-`hashCode` e `toString`.
-
-```java
-public record Ponto(int x, int y) {
-    public Ponto {                    // construtor compacto
-        if (x < 0 || y < 0) throw new IllegalArgumentException("coordenadas inválidas");
-    }
-    public double distancia() { return Math.hypot(x, y); }
-}
-
-Ponto p = new Ponto(3, 4);
-System.out.println(p.x() + ", " + p.y() + " -> " + p.distancia());
-```
-
-Características:
-
-- Componentes são `private final`; acessores usam o nome do componente (`p.x()`).
-- Imutabilidade **superficial**: se um componente for uma lista, a lista ainda é mutável.
-- Pode implementar interfaces, ter métodos, campos estáticos e construtores extras.
-- Não pode estender outra classe (já estende `Record`).
-- Ótimos para DTOs, resultados de funções, chaves compostas e pattern matching.
-
-### 4.9 Generics
+### 4.8 Generics
 
 Permitem tipos parametrizados com segurança em tempo de compilação.
 
@@ -639,7 +527,7 @@ Regra **PECS**: *Producer Extends, Consumer Super*.
   pode adicionar `null`. Não confunda com `List<Object>`, que aceita qualquer objeto.
 - Limites múltiplos: `<T extends Number & Comparable<T>>` (a classe vem sempre primeiro).
 - **Heap pollution**: `List<String>[]` não pode ser criado; varargs genéricos geram
-  aviso e por isso métodos como `List.of` e `Arrays.asList` usam `@SafeVarargs`.
+  aviso e por isso métodos como `Arrays.asList` usam `@SafeVarargs`.
 
 Métodos genéricos:
 
@@ -649,21 +537,7 @@ static <T extends Comparable<T>> T maior(T a, T b) {
 }
 ```
 
-### 4.10 var (inferência local)
-
-Desde o Java 10:
-
-```java
-var nomes = new ArrayList<String>();   // ArrayList<String>
-var total = 10;                        // int
-```
-
-- Só para variáveis locais (inclusive em `for`/`try`-with-resources).
-- Precisa de inicializador; não vale para campos, parâmetros ou retorno.
-- Continua tipagem estática: `var x = 1; x = "a";` não compila.
-- Use nomes descritivos: `var cliente = repo.buscar(id);` é melhor que `var c = ...`.
-
-### 4.11 null e Optional
+### 4.9 null e Optional
 
 `null` significa "nenhuma referência". Qualquer acesso a objeto nulo lança
 `NullPointerException`.
@@ -685,7 +559,7 @@ Optional<Cliente> buscar(String id) {
 
 String nome = buscar("42")
         .map(Cliente::getNome)
-        .filter(n -> !n.isBlank())
+        .filter(n -> !n.isEmpty())
         .orElse("desconhecido");
 
 buscar("42").ifPresent(c -> System.out.println(c.getNome()));
@@ -696,18 +570,10 @@ String n = buscar("42").orElseThrow(() -> new IllegalStateException("não encont
 - Não use `Optional` em campos, parâmetros ou coleções; use em retornos.
 - `Optional.of(null)` lança NPE; use `ofNullable`.
 - `isPresent()` + `get()` costuma indicar que `map`/`orElse` resolveria melhor.
+- Componha com `map`, `flatMap`, `filter` e `orElseThrow` (que aceita um `Supplier`
+  de exceção desde o Java 8).
 
-Métodos úteis (Java 9/11+):
-
-```java
-Optional<String> nome = buscar("42").filter(n -> !n.isBlank());
-nome.isEmpty();                              // Java 11: !isPresent()
-nome.or(() -> Optional.of("anônimo"));       // alternativa lazy
-nome.ifPresentOrElse(System.out::println, () -> System.out.println("sem nome"));
-Stream<String> rs = buscar("42").stream();   // integra com Streams
-```
-
-### 4.12 BigDecimal, BigInteger e Math
+### 4.10 BigDecimal, BigInteger e Math
 
 Para valores decimais exatos (dinheiro, juros, impostos), use `BigDecimal`; para
 inteiros arbitrariamente grandes, `BigInteger`. Ambos são **imutáveis**.
@@ -729,7 +595,7 @@ for (int i = 2; i <= 20; i++) fatorial = fatorial.multiply(BigInteger.valueOf(i)
   vier de um `double`: ele usa a representação decimal canônica (`"19.9"`).
 - Sempre defina `scale` e `RoundingMode` em divisões e arredondamentos; `divide` sem
   escala pode lançar `ArithmeticException` (dízima periódica).
-- `Math` oferece utilitários primitivos: `max`, `min`, `abs`, `clamp` (Java 21),
+- `Math` oferece utilitários primitivos: `max`, `min`, `abs`,
   `Math.addExact`/`multiplyExact` (lançam em overflow) e `Math.hypot`.
 
 ---
@@ -830,19 +696,6 @@ class Circular {
 }
 ```
 
-Desde o Java 25 (JEP 513, corpos flexíveis de construtores), é possível executar
-instruções **antes** de `super(...)` ou `this(...)`, desde que não acessem `this`,
-`super` nem membros de instância do objeto em construção:
-
-```java
-class Pessoa {
-    Pessoa(String nome) {
-        if (nome == null) throw new IllegalArgumentException("nome obrigatório");
-        super();   // válido no Java 25: validação antes da chamada ao super
-    }
-}
-```
-
 ### 5.7 Passagem de parâmetros
 
 Java passa **sempre por valor**:
@@ -898,47 +751,7 @@ switch (dia) {
 - Funciona com `byte`, `short`, `char`, `int`, enums, `String` (Java 7+) e wrappers.
 - Não aceita `long`, `float`, `double` ou `boolean`.
 
-### 6.3 switch arrow e switch expression
-
-```java
-String tipo = switch (dia) {
-    case 1, 7 -> "Fim de semana";
-    case 2 -> "Segunda";
-    default -> {
-        String s = "Dia " + dia;    // bloco com múltiplas instruções
-        yield s;                    // yield devolve o valor
-    }
-};
-```
-
-- `case X ->` não sofre fall-through e não precisa de `break`.
-- `switch` como expressão precisa ser exaustivo (cobrir todos os valores ou ter `default`).
-- Em enums, cobrir todas as constantes dispensa `default` e o compilador avisa se um
-  novo valor for adicionado.
-
-### 6.4 Pattern matching em switch (Java 21)
-
-```java
-static String descrever(Object o) {
-    return switch (o) {
-        case null -> "nulo";
-        case Integer i when i > 100 -> "inteiro grande: " + i;
-        case Integer i -> "inteiro: " + i;
-        case String s when s.isBlank() -> "texto vazio";
-        case String s -> "texto: " + s;
-        case int[] a -> "array de int com " + a.length + " itens";
-        case Ponto(int x, int y) -> "ponto (" + x + ", " + y + ")";
-        default -> "outro: " + o.getClass().getSimpleName();
-    };
-}
-```
-
-- `when` adiciona uma guarda à condição.
-- `case null` deve vir antes dos padrões (sem ele, `null` lança NPE).
-- Record patterns permitem desestruturar records.
-- A ordem importa: padrões mais específicos primeiro; o compilador acusa casos inalcançáveis.
-
-### 6.5 while
+### 6.3 while
 
 ```java
 int i = 0;
@@ -950,7 +763,7 @@ while (i < 3) {
 
 Testa a condição **antes** de cada iteração; pode executar zero vezes.
 
-### 6.6 do-while
+### 6.4 do-while
 
 ```java
 int n;
@@ -961,7 +774,7 @@ do {
 
 Executa o corpo pelo menos uma vez e só então testa.
 
-### 6.7 for
+### 6.5 for
 
 ```java
 for (int i = 0; i < 10; i++) { }
@@ -971,7 +784,7 @@ for (;;) { break; }   // laço infinito com saída explícita
 
 Partes: inicialização; condição; atualização. Todas opcionais.
 
-### 6.8 for-each
+### 6.6 for-each
 
 ```java
 for (String nome : nomes) System.out.println(nome);
@@ -982,7 +795,7 @@ for (String nome : nomes) System.out.println(nome);
   (`ConcurrentModificationException`); use `Iterator.remove()` ou `removeIf`.
 - Em arrays e `Iterable`; a variável é uma cópia da referência/valor.
 
-### 6.9 break e continue
+### 6.7 break e continue
 
 ```java
 for (int i = 0; i < 10; i++) {
@@ -998,12 +811,12 @@ for (int i = 0; i < 3; i++) {
 }
 ```
 
-### 6.10 return
+### 6.8 return
 
 Encerra o método. Em métodos `void`, `return;`; em outros, `return valor;`.
 Em blocos `finally`, um `return` pode engolir exceções: evite.
 
-### 6.11 try, catch e finally
+### 6.9 try, catch e finally
 
 ```java
 try (BufferedReader r = Files.newBufferedReader(path)) {
@@ -1017,36 +830,6 @@ try (BufferedReader r = Files.newBufferedReader(path)) {
 
 `finally` roda mesmo com `return` ou exceção (exceto `System.exit`). Detalhes no
 capítulo 8.
-
-### 6.12 Pattern matching em instanceof e record patterns
-
-Desde o Java 16, `instanceof` pode declarar a variável já convertida, inclusive em
-expressões compostas (o padrão só entra em escopo quando a condição é verdadeira):
-
-```java
-if (obj instanceof String s && !s.isBlank()) {
-    System.out.println(s.length());          // s já é String
-}
-if (!(obj instanceof String s)) return;
-System.out.println(s.toUpperCase());         // s continua em escopo após o return
-```
-
-Com Java 21+, record patterns desestruturam componentes (aninhados ou não) e `_`
-descarta componentes sem uso (Java 22+):
-
-```java
-record Pessoa(String nome, Endereco endereco) { }
-record Endereco(String cidade, String cep) { }
-
-if (obj instanceof Pessoa(String nome, Endereco("São Paulo", _))) {
-    System.out.println(nome + " mora em São Paulo");
-}
-```
-
-- Padrões em `switch` aceitam tipos, records, guardas `when` e `case null` (ver 6.4).
-- A hierarquia `sealed` + pattern matching permite `switch` exaustivo sem `default`:
-  o compilador avisa se uma nova subclasse for adicionada.
-- Padrões primitivos em `instanceof`/`switch` seguem em preview no Java 25.
 
 ---
 
@@ -1099,10 +882,7 @@ Se um construtor for declarado, o padrão deixa de existir.
 - `this`: referência à instância atual; também chama outro construtor (`this(...)`).
 - `super`: referência à superclasse; `super.metodo()` e `super(...)` (construtor).
 
-Tradicionalmente `super(...)` (ou `this(...)`) era a primeira instrução do construtor.
-Desde o Java 25 (JEP 513), instruções que não acessam `this`/`super` nem membros de
-instância podem vir antes da chamada explícita — útil para validar argumentos antes de
-invocar a superclasse (ver 5.6).
+`super(...)` (ou `this(...)`) precisa ser a primeira instrução do construtor.
 
 ### 7.4 Modificadores de acesso
 
@@ -1186,7 +966,7 @@ prefira interface.
 ### 7.9 Interfaces
 
 Contrato que classes implementam. Desde o Java 8 aceitam métodos `default` e
-`static`; desde o 9, métodos `private`.
+`static`.
 
 ```java
 public interface Repositorio<T> {
@@ -1206,8 +986,6 @@ public class UsuarioRepo implements Repositorio<Usuario> {
 - Uma classe pode implementar várias interfaces.
 - Interfaces podem estender várias interfaces.
 - Campos em interfaces são implicitamente `public static final`.
-- Desde o Java 9, interfaces podem ter métodos `private` e `private static` para
-  compartilhar código entre métodos `default` sem expor a API.
 - Resolva conflitos de `default` sobrescrevendo o método ou usando `Interface.super.metodo()`:
 
 ```java
@@ -1221,22 +999,7 @@ class C implements A, B {
 - Se uma interface `default` conflita com um método concreto da superclasse, a
   superclasse vence (*class wins*); para forçar a interface, sobrescreva na classe.
 
-### 7.10 Classes seladas (sealed, permits, non-sealed)
-
-Restringem quem pode estender ou implementar:
-
-```java
-public sealed interface Forma permits Circulo, Quadrado, Outra { }
-
-public final class Circulo implements Forma { }
-public non-sealed class Outra implements Forma { }   // aberta de novo
-```
-
-- Subclasses diretas devem ser `final`, `sealed` ou `non-sealed`.
-- `permits` é opcional quando as subclasses estão no mesmo arquivo.
-- Combina com pattern matching para hierarquias fechadas e exaustivas.
-
-### 7.11 Classes internas, aninhadas e anônimas
+### 7.10 Classes internas, aninhadas e anônimas
 
 ```java
 public class Externa {
@@ -1256,7 +1019,7 @@ public class Externa {
 Internas não estáticas guardam referência implícita à externa (cuidado com vazamentos).
 Lambdas substituem a maioria das classes anônimas funcionais.
 
-### 7.12 Object: equals, hashCode e toString
+### 7.11 Object: equals, hashCode e toString
 
 ```java
 public final class Produto {
@@ -1267,7 +1030,8 @@ public final class Produto {
 
     @Override public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Produto p)) return false;   // pattern matching (Java 16+)
+        if (!(o instanceof Produto)) return false;
+        Produto p = (Produto) o;
         return precoCentavos == p.precoCentavos && Objects.equals(sku, p.sku);
     }
 
@@ -1289,11 +1053,11 @@ Contrato:
   `getClass() != o.getClass()` porque preserva a substituibilidade entre subtipos —
   mas exige cuidado com simetria se subclasses adicionarem campos ao `equals`.
 - `Object.clone()` é problemático (superficial, depende de `Cloneable`, lança
-  `CloneNotSupportedException`): prefira construtor de cópia, `record` ou `List.copyOf`.
-- `Object.finalize()` está depreciado para remoção desde o Java 18 (JEP 421):
-  use try-with-resources e `Cleaner` para liberação de recursos não gerenciados.
+  `CloneNotSupportedException`): prefira construtor de cópia ou cópia defensiva.
+- `Object.finalize()` é desencorajado: use try-with-resources para liberação de
+  recursos não gerenciados.
 
-### 7.13 Composição x herança
+### 7.12 Composição x herança
 
 Prefira **composição** ("tem um") quando possível; use herança ("é um") apenas se a
 relação for realmente de especialização e o supertipo for projetado para extensão.
@@ -1305,7 +1069,7 @@ public class Pedido {
 }
 ```
 
-### 7.14 Imutabilidade
+### 7.13 Imutabilidade
 
 Objeto imutável não muda após a construção: campos `private final`, sem setters,
 cópias defensivas de coleções e datas, classe `final` (ou construtores controlados).
@@ -1324,12 +1088,12 @@ public final class Intervalo {
 
 Vantagens: seguro para concorrência, mais fácil de testar, sem efeitos colaterais.
 
-### 7.15 Padrões de projeto essenciais
+### 7.14 Padrões de projeto essenciais
 
 | Padrão | Problema | Exemplo em Java |
 |---|---|---|
 | **Builder** | Construção complexa/opcional | `new PedidoBuilder().item(...).build()` |
-| **Factory** | Esconder a escolha da implementação | `List.of()`, `Path.of()` |
+| **Factory** | Esconder a escolha da implementação | `Files.newInputStream()`, `Executors.newFixedThreadPool()` |
 | **Strategy** | Variar algoritmo em tempo de execução | `Comparator`, `interface Frete` |
 | **Observer** | Notificar interessados | listeners, `PropertyChangeListener` |
 | **Singleton** | Uma instância única | enum de um elemento |
@@ -1419,20 +1183,13 @@ try (BufferedReader r = Files.newBufferedReader(path);
 }
 ```
 
-A partir do Java 9, pode-se usar variáveis já declaradas e efetivamente finais:
-
-```java
-InputStream in = abrir();
-try (in) { /* usa in */ }
-```
-
 ### 8.6 throws
 
 Declara que o método pode propagar uma exceção checada:
 
 ```java
 public String lerArquivo(Path p) throws IOException {
-    return Files.readString(p);
+    return new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
 }
 ```
 
@@ -1510,7 +1267,7 @@ exceção checada se o método declarar `throws IOException` (ou subtipos):
 ```java
 public String ler(Path p) throws IOException {
     try {
-        return Files.readString(p);
+        return new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
     } catch (IOException e) {
         log.error("falha ao ler {}", p, e);
         throw e;                 // não precisa declarar Exception
@@ -1580,7 +1337,7 @@ boolean tem = lista.contains("Ana");
 ```
 
 `Arrays.asList(...)` devolve lista de tamanho fixo (não aceita `add`/`remove`, mas
-aceita `set`). `List.of(...)` (Java 9+) é imutável: nem `set` nem `null`.
+aceita `set`).
 
 ### 9.3 Set
 
@@ -1624,8 +1381,7 @@ for (Map.Entry<String, Integer> e : estoque.entrySet()) {
 ```
 
 Outros métodos atômicos/úteis de `Map` (Java 8+): `putIfAbsent(k, v)`,
-`computeIfPresent(k, fn)`, `compute(k, fn)`, `replace(k, v)`, `replaceAll(fn)`,
-`Map.ofEntries(Map.entry("a", 1), ...)`, `Map.copyOf(origem)` e `Map.of()` (vazio).
+`computeIfPresent(k, fn)`, `compute(k, fn)`, `replace(k, v)` e `replaceAll(fn)`.
 
 > Chaves de `HashMap`/`HashSet` precisam de `equals` e `hashCode` corretos e **não devem
 > mudar** enquanto estiverem na coleção.
@@ -1674,14 +1430,21 @@ Remover direto da coleção durante `for-each` lança `ConcurrentModificationExc
 ### 9.7 Comparable e Comparator
 
 ```java
-public record Produto(String nome, int preco) implements Comparable<Produto> {
+public class Produto implements Comparable<Produto> {
+    private final String nome;
+    private final int preco;
+    public Produto(String nome, int preco) { this.nome = nome; this.preco = preco; }
+    public String getNome() { return nome; }
+    public int getPreco() { return preco; }
+
     @Override public int compareTo(Produto o) { return Integer.compare(preco, o.preco); }
 }
 
-List<Produto> itens = new ArrayList<>(List.of(new Produto("b", 20), new Produto("a", 10)));
+List<Produto> itens = new ArrayList<>(Arrays.asList(
+        new Produto("b", 20), new Produto("a", 10)));
 Collections.sort(itens);                                     // ordem natural
-itens.sort(Comparator.comparing(Produto::nome));              // por nome
-itens.sort(Comparator.comparingInt(Produto::preco).reversed()); // por preço desc
+itens.sort(Comparator.comparing(Produto::getNome));              // por nome
+itens.sort(Comparator.comparingInt(Produto::getPreco).reversed()); // por preço desc
 ```
 
 - `Comparable`: ordem natural, um critério por classe.
@@ -1689,21 +1452,22 @@ itens.sort(Comparator.comparingInt(Produto::preco).reversed()); // por preço de
 - `compare` deve ser consistente com `equals` para não quebrar `TreeSet`/`TreeMap`.
 - Cuidado com subtração (`a - b`) por overflow; use `Integer.compare`.
 
-### 9.8 Coleções imutáveis e Sequenced Collections
+### 9.8 Coleções imutáveis
 
 ```java
-List<String> imutavel = List.of("a", "b");       // Java 9
-Set<Integer> nums = Set.of(1, 2, 3);
-Map<String, Integer> mapa = Map.of("a", 1, "b", 2);
-List<String> copia = List.copyOf(outraLista);    // cópia imutável
-List<String> somenteLeitura = Collections.unmodifiableList(lista); // visão, não cópia
+List<String> somenteLeitura = Collections.unmodifiableList(lista);  // visão, não cópia
 ```
 
-`List.of`/`Set.of`/`Map.of` rejeitam `null` e duplicatas (no `Set`/`Map`). São ideais
-para constantes e retornos defensivos.
+`Collections.unmodifiableList`/`unmodifiableSet`/`unmodifiableMap` (e o mesmo para as
+demais coleções) devolvem uma **visão** somente leitura: qualquer tentativa de mutação
+lança `UnsupportedOperationException`, mas a coleção de origem continua mutável e a
+visão reflete essas mudanças. Para isolamento real, copie antes:
 
-Desde o Java 21, `SequencedCollection`/`SequencedMap` oferecem `getFirst()`,
-`getLast()`, `reversed()` em `List`, `Deque`, `LinkedHashSet`, `LinkedHashMap` etc.
+```java
+List<String> copia = Collections.unmodifiableList(new ArrayList<>(lista));
+```
+
+São ideais para constantes e retornos defensivos.
 
 ### 9.9 Coleções concorrentes
 
@@ -1730,7 +1494,7 @@ Detalhes no capítulo 13.
 | Fila/pilha | `ArrayDeque` |
 | Prioridade | `PriorityQueue` |
 | Concorrência | `ConcurrentHashMap`, `BlockingQueue` |
-| Imutável | `List.of`, `Map.copyOf` |
+| Imutável | `Collections.unmodifiableList`, `Collections.unmodifiableMap` |
 
 ### 9.11 Utilitários Collections e ListIterator
 
@@ -1757,7 +1521,7 @@ List<String> vista = Collections.unmodifiableList(lista);  // visão, não cópi
 ```java
 ListIterator<String> it = lista.listIterator();
 while (it.hasNext()) {
-    if (it.next().isBlank()) it.remove();
+    if (it.next().trim().isEmpty()) it.remove();
 }
 ```
 
@@ -1846,7 +1610,7 @@ Pipeline declarativo sobre uma fonte de dados. Streams **não armazenam dados**,
 lazy (nada executa antes de uma operação terminal), podem ser **consumidos uma única vez**.
 
 ```java
-List<String> nomes = List.of("ana", "bia", "carla", "davi");
+List<String> nomes = Arrays.asList("ana", "bia", "carla", "davi");
 
 String resultado = nomes.stream()
         .filter(n -> n.length() > 3)       // intermediária (lazy)
@@ -1867,18 +1631,16 @@ String resultado = nomes.stream()
 | `sorted()` / `sorted(cmp)` | ordena |
 | `limit(n)` / `skip(n)` | corta |
 | `peek(action)` | observa (debug; não use para efeitos de negócio) |
-| `takeWhile(pred)` / `dropWhile(pred)` | corta enquanto verdadeiro / descarta enquanto verdadeiro |
-| `mapMulti` | alternativa eficiente ao `flatMap` |
 
 ### 10.6 Operações terminais
 
 ```java
 long count = stream.count();
 boolean tem = stream.anyMatch(s -> s.startsWith("a"));
-boolean todos = stream.allMatch(s -> !s.isBlank());
+boolean todos = stream.allMatch(s -> !s.isEmpty());
 Optional<String> primeiro = stream.findFirst();
 int soma = Stream.of(1, 2, 3).reduce(0, Integer::sum);
-List<String> lista = stream.toList();          // Java 16+: imutável
+List<String> lista = stream.collect(Collectors.toList());
 stream.forEach(System.out::println);
 ```
 
@@ -1901,12 +1663,6 @@ int somaTamanhos = nomes.stream().collect(Collectors.summingInt(String::length))
 
 Map<String, Long> frequencia = palavras.stream()
         .collect(Collectors.groupingBy(p -> p, Collectors.counting()));
-
-// Java 12+: downstream + resultado composto
-String resumo = nomes.stream().collect(
-        Collectors.teeing(Collectors.counting(),
-                          Collectors.joining(","),
-                          (n, s) -> n + " itens: " + s));
 ```
 
 ### 10.8 Streams primitivos
@@ -1929,7 +1685,7 @@ long total = lista.parallelStream().mapToLong(this::processa).sum();
 - Só compense com volume grande de trabalho e operações **sem estado**. 
 - Usa o `ForkJoinPool.commonPool`; I/O bloqueante nele é prejudicial.
 - Cuidado com operações não associativas e com efeitos colaterais.
-- Virtual threads resolvem melhor concorrência de I/O; paralelismo de CPU é outro caso.
+- Paralelismo de CPU e concorrência de I/O são casos diferentes; meça antes de paralelizar.
 
 ### 10.10 Cuidados com Streams
 
@@ -1950,26 +1706,25 @@ Map<String, Integer> mapa = nomes.stream()
 ```java
 Stream<String> vazio = Stream.empty();
 Stream<String> um = Stream.of("a", "b");
-Stream<String> talvez = Stream.ofNullable(podeSerNulo);     // Java 9
 Stream<String> juntos = Stream.concat(a.stream(), b.stream());
 
 Stream.iterate(1, n -> n + 2).limit(5).forEach(System.out::println); // 1 3 5 7 9
-Stream.iterate(1, n -> n <= 8, n -> n * 2).forEach(System.out::println); // Java 9
 Stream.generate(() -> ThreadLocalRandom.current().nextInt()).limit(3);
 
 // achatar Optional sem ifPresent
-List<String> nomes = pessoas.stream().flatMap(p -> p.apelido().stream()).toList();
+List<String> nomes = pessoas.stream()
+        .flatMap(p -> p.apelido().stream())
+        .collect(Collectors.toList());
 
 IntSummaryStatistics stats = IntStream.of(3, 7, 10).summaryStatistics();
 System.out.println(stats.getCount() + " " + stats.getAverage() + " " + stats.getMax());
 
-List<String> imutavel = nomes.stream().collect(Collectors.toUnmodifiableList());
 Map<Integer, List<String>> agrupado = nomes.stream()
         .collect(Collectors.groupingByConcurrent(String::length));
 ```
 
-- `Stream.iterate`/`generate` criam streams **infinitos**: sempre aplique `limit`,
-  `takeWhile` ou uma operação de curto-circuito (`findFirst`, `anyMatch`).
+- `Stream.iterate`/`generate` criam streams **infinitos**: sempre aplique `limit`
+  ou uma operação de curto-circuito (`findFirst`, `anyMatch`).
 - `peek` e `map` só executam quando uma operação terminal é chamada; pipelines são lazy.
 - `Stream` (diferente de `List`) não é `Iterable` reutilizável, mas `stream.iterator()`
   permite integração pontual com código legado.
@@ -1983,7 +1738,7 @@ interface funcional própria:
 ```java
 // envelope com unchecked
 Function<Path, String> ler = p -> {
-    try { return Files.readString(p); }
+    try { return new String(Files.readAllBytes(p), StandardCharsets.UTF_8); }
     catch (IOException e) { throw new UncheckedIOException(e); }
 };
 
@@ -2132,7 +1887,7 @@ Desde o Java 7, prefira `java.nio.file.Files`/`Path` para arquivos.
 ### 12.2 Path e Files
 
 ```java
-Path p = Path.of("dados", "clientes.csv");   // relativo
+Path p = Paths.get("dados", "clientes.csv");   // relativo
 Path abs = p.toAbsolutePath().normalize();
 boolean existe = Files.exists(p);
 Files.createDirectories(p.getParent());
@@ -2151,13 +1906,11 @@ Cuidado com `normalize()` + validação ao juntar entrada do usuário em caminho
 ### 12.3 Ler e escrever texto
 
 ```java
-Path arquivo = Path.of("notas.txt");
+Path arquivo = Paths.get("notas.txt");
 
-// Java 11+: utilitários diretos
-String todo = Files.readString(arquivo);                       // UTF-8
-List<String> linhas = Files.readAllLines(arquivo);
-Files.writeString(arquivo, "Olá\n", StandardCharsets.UTF_8,
-                  StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+String todo = new String(Files.readAllBytes(arquivo), StandardCharsets.UTF_8);
+List<String> linhas = Files.readAllLines(arquivo, StandardCharsets.UTF_8);
+Files.write(arquivo, "Olá\n".getBytes(StandardCharsets.UTF_8));
 Files.write(arquivo, linhas);
 
 // leitura linha a linha (arquivos grandes)
@@ -2173,8 +1926,8 @@ try (BufferedWriter w = Files.newBufferedWriter(arquivo, StandardCharsets.UTF_8)
 }
 ```
 
-Desde o Java 18, o charset padrão da JVM é **UTF-8** (JEP 400), mas seja explícito
-ao ler/escrever arquivos que possam vir de outro ambiente.
+Seja explícito ao ler/escrever arquivos que possam vir de outro ambiente: o charset
+padrão da JVM depende da plataforma, então passe sempre o `Charset` desejado.
 
 ### 12.4 Streams de bytes
 
@@ -2211,18 +1964,18 @@ Declare `serialVersionUID` para controlar compatibilidade entre versões da clas
 - Não carregue arquivos gigantes de uma vez (`readAllBytes`).
 - Trate `IOException` com contexto e mensagem útil.
 - Feche `Stream<Path>` retornados por `Files.list`/`walk` (eles abrem diretório).
-- Em concorrência, I/O bloqueante pede virtual threads ou pools dedicados.
+- Em concorrência, I/O bloqueante pede pools dedicados de threads.
 
 ### 12.7 Percorrer diretórios: Files.walk e FileVisitor
 
 ```java
-try (Stream<Path> arvore = Files.walk(Path.of("src"), 3)) {   // profundidade máxima 3
+try (Stream<Path> arvore = Files.walk(Paths.get("src"), 3)) {   // profundidade máxima 3
     arvore.filter(Files::isRegularFile)
           .filter(p -> p.toString().endsWith(".java"))
           .forEach(System.out::println);
 }
 
-try (Stream<Path> encontrados = Files.find(Path.of("src"), 10,
+try (Stream<Path> encontrados = Files.find(Paths.get("src"), 10,
         (p, attrs) -> attrs.isRegularFile() && attrs.size() > 1024)) {
     encontrados.forEach(System.out::println);
 }
@@ -2252,7 +2005,7 @@ Files.walkFileTree(raiz, new SimpleFileVisitor<>() {
 Para I/O de baixo nível, `Channel` trabalha com `ByteBuffer`:
 
 ```java
-try (FileChannel canal = FileChannel.open(Path.of("dados.bin"), StandardOpenOption.READ)) {
+try (FileChannel canal = FileChannel.open(Paths.get("dados.bin"), StandardOpenOption.READ)) {
     ByteBuffer buf = ByteBuffer.allocate(8192);
     while (canal.read(buf) != -1) {
         buf.flip();                     // modo leitura: limit = posição, pos = 0
@@ -2269,38 +2022,6 @@ try (FileChannel canal = FileChannel.open(Path.of("dados.bin"), StandardOpenOpti
 - `FileChannel.map(MapMode.READ_ONLY, 0, tamanho)` cria um `MappedByteBuffer`
   (memory-mapped file): rápido para arquivos grandes, mas o desmapeamento depende do GC.
 
-### 12.9 HTTP client (java.net.http, Java 11+)
-
-```java
-HttpClient client = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(5))
-        .followRedirects(HttpClient.Redirect.NORMAL)
-        .build();
-
-HttpRequest req = HttpRequest.newBuilder(URI.create("https://api.exemplo.com/pedidos/42"))
-        .timeout(Duration.ofSeconds(10))
-        .header("Accept", "application/json")
-        .GET()
-        .build();
-
-HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
-System.out.println(resp.statusCode() + " " + resp.body());
-
-// requisição POST assíncrona
-HttpRequest post = HttpRequest.newBuilder(uri)
-        .header("Content-Type", "application/json")
-        .POST(HttpRequest.BodyPublishers.ofString("{\"id\":42}"))
-        .build();
-CompletableFuture<HttpResponse<String>> futuro =
-        client.sendAsync(post, HttpResponse.BodyHandlers.ofString());
-```
-
-- `BodyHandlers`: `ofString`, `ofFile(Path)`, `ofInputStream`, `ofByteArray`, `discarding`.
-- `BodyPublishers`: `ofString`, `ofFile`, `ofInputStream`, `noBody`.
-- `sendAsync` devolve `CompletableFuture`; combine com `orTimeout` (Java 9+) e tratamento
-  de `IOException`/`InterruptedException` em `send`.
-- Suporta HTTP/2 por padrão e usa um pool de conexões interno; configure timeouts sempre.
-
 ---
 
 ## 13. Concorrência e threads
@@ -2312,12 +2033,6 @@ Runnable tarefa = () -> System.out.println("rodando em " + Thread.currentThread(
 Thread t = new Thread(tarefa, "minha-thread");
 t.start();          // inicia (nunca use run() diretamente)
 t.join();           // espera terminar
-```
-
-Java 21+:
-
-```java
-Thread vt = Thread.ofVirtual().name("v-1").start(() -> { });
 ```
 
 ### 13.2 Ciclo de vida
@@ -2436,7 +2151,6 @@ pool.awaitTermination(10, TimeUnit.SECONDS);
 | `newCachedThreadPool()` | cresce sob demanda, reusa ociosas |
 | `newSingleThreadExecutor()` | execução sequencial |
 | `newScheduledThreadPool(n)` | agendamentos periódicos |
-| `newVirtualThreadPerTaskExecutor()` | uma virtual thread por tarefa (Java 21+) |
 | `newThreadPerTaskExecutor(...)` | uma thread por tarefa |
 
 Para produção, prefira `new ThreadPoolExecutor(...)` com limites explícitos de fila
@@ -2461,14 +2175,12 @@ String juntos = a.thenCombine(b, (x, y) -> x + y).join();   // "AB"
   (evita `CompletableFuture<CompletableFuture<T>>`); `thenCombine` junta duas;
   `handle` trata sucesso e falha; `exceptionally` só trata falha.
 - `allOf(cf1, cf2).join()` espera todas; `anyOf(...).join()` espera a primeira.
-- `orTimeout(d, unit)` e `completeOnTimeout(valor, d, unit)` (Java 9+) limitam esperas.
 - Passe um executor explícito quando não quiser o `ForkJoinPool.commonPool`.
 
 ```java
 CompletableFuture<String> perfil = CompletableFuture
         .supplyAsync(() -> buscarPerfil(id), executor)
         .thenCompose(p -> buscarEndereco(p).thenApply(e -> p + " - " + e))
-        .orTimeout(3, TimeUnit.SECONDS)
         .exceptionally(e -> "indisponível");
 ```
 
@@ -2487,30 +2199,7 @@ cache.merge("x", 1, Integer::sum);
 `ConcurrentHashMap` não aceita chave/valor `null`. `Collections.synchronizedList`
 sincroniza cada operação, mas iteração composta ainda precisa de bloco sincronizado.
 
-### 13.11 Virtual threads (Java 21+)
-
-Threads leves gerenciadas pela JVM, ideais para tarefas bloqueantes de I/O:
-
-```java
-try (ExecutorService exec = Executors.newVirtualThreadPerTaskExecutor()) {
-    for (int i = 0; i < 10_000; i++) {
-        exec.submit(() -> {
-            String dados = httpGet(url);   // bloqueante, mas barato de bloquear
-            processar(dados);
-            return null;
-        });
-    }
-}
-```
-
-- Não são mais rápidas para CPU; são mais baratas para espera (I/O).
-- Nunca use pool de virtual threads: crie uma por tarefa.
-- Evite `synchronized` em trechos longos/bloqueantes dentro de virtual threads
-  (pinning); `ReentrantLock` não fixa.
-- `ThreadLocal` ainda funciona, mas `ScopedValue` (Java 25, final) é a alternativa
-  estruturada para dados por tarefa.
-
-### 13.12 Deadlock, starvation e livelock
+### 13.11 Deadlock, starvation e livelock
 
 - **Deadlock**: duas threads esperam locks uma da outra.
 - **Starvation**: uma thread nunca consegue recurso.
@@ -2525,7 +2214,7 @@ jcmd <pid> Thread.print
 jstack <pid>
 ```
 
-### 13.13 Boas práticas
+### 13.12 Boas práticas
 
 - Compartilhe o mínimo; prefira imutáveis.
 - Documente a política de concorrência (quem pode chamar).
@@ -2534,32 +2223,7 @@ jstack <pid>
 - Meça antes de otimizar; sincronização excessiva também custa.
 - Teste com ferramentas (JUnit, jcstress) e revise estados compartilhados.
 
-### 13.14 ScopedValue (Java 25+)
-
-Substitui `ThreadLocal` para dados imutáveis válidos durante uma chamada (*dynamic
-scope*). O valor é definido para um trecho e propagado automaticamente a tarefas
-filhas — sem risco de esquecer o `remove()`:
-
-```java
-private static final ScopedValue<String> USUARIO = ScopedValue.newInstance();
-
-void atender(String id) {
-    ScopedValue.where(USUARIO, id).run(() -> processarPedido());
-    // ou, se o corpo retorna valor:
-    String nome = ScopedValue.where(USUARIO, id).call(() -> carregarNome());
-}
-
-void processarPedido() {
-    log.info("pedido de {}", USUARIO.get());   // lê o valor do escopo atual
-}
-```
-
-- `ScopedValue` é imutável (não tem `set`) e não vaza entre requisições.
-- Combina com virtual threads e concorrência estruturada; fora do escopo, `get()`
-  lança `NoSuchElementException` (use `isBound()` para checar).
-- Finalizado no Java 25 (JEP 506); em versões 21–24 esteve em preview.
-
-### 13.15 ThreadLocal: cuidados
+### 13.13 ThreadLocal: cuidados
 
 ```java
 private static final ThreadLocal<SimpleDateFormat> FMT =
@@ -2571,38 +2235,8 @@ private static final ThreadLocal<SimpleDateFormat> FMT =
   em um `finally`, senão dados de uma requisição vazam para a próxima e objetos
   retidos causam vazamento de memória.
 - `InheritableThreadLocal` copia o valor para threads filhas criadas com `new Thread`,
-  mas **não** funciona de forma confiável com pools/virtual threads; prefira
-  `ScopedValue` em código novo.
-
-### 13.16 Concorrência estruturada (preview no Java 25)
-
-`StructuredTaskScope` (JEP 505, preview) agrupa tarefas filhas cujo ciclo de vida
-fica ligado ao escopo que as criou: a execução não passa do `close` enquanto todas
-as filhas terminarem, e uma falha cancela as demais e é propagada sem se perder.
-
-```java
-import java.util.concurrent.StructuredTaskScope;
-import java.util.concurrent.StructuredTaskScope.Subtask;
-
-try (var scope = StructuredTaskScope.open()) {   // joiner padrão: todas devem suceder
-    Subtask<String> perfil = scope.fork(() -> buscarPerfil(id));
-    Subtask<List<Item>> itens = scope.fork(() -> buscarItens(id));
-    scope.join();                                 // lança FailedException se alguma falhar
-    return new Resumo(perfil.get(), itens.get());
-} catch (StructuredTaskScope.FailedException e) {
-    throw new RuntimeException("falha ao carregar resumo", e.getCause());
-}
-```
-
-- O Java 25 remodelou a API como uma *sealed interface* com `open(...)` e `Joiner`
-  (`StructuredTaskScope.Joiner.anySuccessfulResultOrThrow()` para "primeira que
-  suceder", `allSuccessfulOrThrow()` etc.); as subclasses `ShutdownOnFailure` /
-  `ShutdownOnSuccess` do Java 21–24 não existem mais.
-- Configuração opcional via `open(joiner, cfg -> cfg.withTimeout(Duration.ofSeconds(5)))`
-  ou `withThreadFactory(...)`; os limites aparecem como `TimeoutException` no `join()`.
-- Escopo e `ScopedValue` combinam-se: as ligações de escopo são herdadas pelas filhas.
-- Como está em preview, exige `--enable-preview`; use `CompletableFuture` ou
-  `ExecutorService` para código que precisa de estabilidade.
+  mas **não** funciona de forma confiável com pools de threads; passe o contexto
+  explicitamente em vez de depender dele.
 
 ---
 
@@ -2617,25 +2251,24 @@ Spring e muitos outros frameworks.
 | Anotação | Aplicação | Efeito |
 |---|---|---|
 | `@Override` | método | compilador valida a sobrescrita (também de método de interface) |
-| `@Deprecated` | tipo, membro, módulo | marca API obsoleta; `since` documenta desde quando, `forRemoval` sinaliza remoção futura |
+| `@Deprecated` | tipo, membro | marca API obsoleta |
 | `@SuppressWarnings` | qualquer declaração | silencia categorias de aviso do compilador no escopo anotado |
 | `@FunctionalInterface` | interface | valida que há exatamente um método abstrato |
-| `@SafeVarargs` | construtor ou método `static`/`final`/`private` | promete não modificar (nem expor) o array de varargs, suprimindo o aviso de heap pollution |
+| `@SafeVarargs` | construtor ou método `static`/`final` | promete não modificar (nem expor) o array de varargs, suprimindo o aviso de heap pollution |
 | `@Native` | campo `static final` | gera constante nativa no cabeçalho JNI (pouco comum) |
 
 ```java
-@Deprecated(since = "17", forRemoval = true)
+@Deprecated
 public void metodoAntigo() { }
 
 @SuppressWarnings({"unchecked", "rawtypes"})
 void converter(List origem) { /* ... */ }
 ```
 
-- Use `-Xlint:deprecation` e `-Xlint:removal` no `javac` para localizar usos;
+- Use `-Xlint:deprecation` no `javac` para localizar usos;
   `-Xlint:all` ativa todas as categorias (`unchecked`, `fallthrough`, `serial`, ...).
 - `@SuppressWarnings` deve cobrir o **menor escopo possível** (o método, não a classe toda).
-- `@SafeVarargs` não é permitido em método de instância não `final` (antes do Java 9
-  também não era permitido em `private`).
+- `@SafeVarargs` não é permitido em método de instância não `final`.
 
 ### 14.2 Meta-anotações e políticas
 
@@ -2655,11 +2288,10 @@ void converter(List origem) { /* ... */ }
 | `CLASS` (**padrão**) | gravada no `.class`, descartada pela JVM | não |
 | `RUNTIME` | gravada no `.class` e mantida pela JVM | **sim** |
 
-**`ElementType`** (principais): `TYPE` (classe/interface/enum/record), `FIELD`,
+**`ElementType`** (principais): `TYPE` (classe/interface/enum), `FIELD`,
 `METHOD`, `PARAMETER`, `CONSTRUCTOR`, `LOCAL_VARIABLE`, `ANNOTATION_TYPE`, `PACKAGE`,
-`TYPE_PARAMETER` (Java 8), `TYPE_USE` (Java 8), `MODULE` (Java 9),
-`RECORD_COMPONENT` (Java 16). Sem `@Target`, a anotação vale para todo contexto de
-declaração **exceto** parâmetros de tipo e usos de tipo.
+`TYPE_PARAMETER` (Java 8), `TYPE_USE` (Java 8). Sem `@Target`, a anotação vale para
+todo contexto de declaração **exceto** parâmetros de tipo e usos de tipo.
 
 Ressalvas importantes:
 
@@ -2733,8 +2365,7 @@ public class Caixa {
 - `TYPE_USE` cobre tipos em declarações, generics, casts, `new`, `extends`,
   `implements`, `throws`, arrays e receptores; `TYPE_PARAMETER` cobre `<@Anotado T>`.
 - O JDK **não** fornece `@NonNull`/`@Nullable` padrão. Para análise estática de null,
-  use **JSpecify** (`@NullMarked`, `@Nullable`), Checker Framework, JetBrains
-  Annotations ou SpotBugs com NullAway/Error Prone.
+  use anotações de terceiros como Checker Framework, JetBrains Annotations ou SpotBugs.
 - Anotações `TYPE_USE` podem ser lidas com `getAnnotatedType()`/`getAnnotatedReturnType()`.
 
 ### 14.5 Reflexão: `Class<?>` e inspeção
@@ -2761,7 +2392,7 @@ Métodos de inspeção (família `get*` vs `getDeclared*`):
 | `getDeclaredAnnotation(...)` / `getDeclaredAnnotations()` | apenas anotações diretamente declaradas |
 | `getParameterAnnotations()` / `getAnnotatedType()` | anotações em parâmetros / em usos de tipo |
 | `getGenericReturnType()` / `getGenericParameterTypes()` | assinatura genérica (antes do erasure) |
-| `getModifiers()`, `getSuperclass()`, `getInterfaces()`, `getModule()` | metadados estruturais |
+| `getModifiers()`, `getSuperclass()`, `getInterfaces()` | metadados estruturais |
 
 ```java
 for (Method m : c.getDeclaredMethods()) {
@@ -2770,9 +2401,6 @@ for (Method m : c.getDeclaredMethods()) {
         System.out.println(m.getName() + " -> " + a.valor());
     }
 }
-
-if (c.isRecord()) { for (RecordComponent rc : c.getRecordComponents()) { /* ... */ } }
-if (c.isSealed()) { for (Class<?> sub : c.getPermittedSubclasses()) { /* ... */ } }
 ```
 
 ### 14.6 Invocação, campos e acesso controlado
@@ -2794,9 +2422,8 @@ Object valor = f.get(instancia);
 
 - `Method.invoke` e `Constructor.newInstance` empacotam qualquer exceção do código
   chamado em `InvocationTargetException`: **sempre examine `getCause()`**.
-- `setAccessible(true)` permite acesso a membros privados, mas está sujeito ao
-  encapsulamento do JPMS: sem `opens` no módulo, lança `InaccessibleObjectException`
-  (ou `IllegalAccessException`). Use `canAccess(obj)` / `trySetAccessible()` para checar.
+- `setAccessible(true)` permite acesso a membros privados; sem ele, o acesso é negado
+  por encapsulamento e lança `IllegalAccessException`.
 - `Array.newInstance(tipo, tamanho)` cria arrays dinamicamente.
 - `Proxy.newProxyInstance` + `InvocationHandler` criam implementações dinâmicas de
   interfaces (é assim que instâncias de anotações são materializadas pela JVM):
@@ -2811,38 +2438,25 @@ Repositorio repo = (Repositorio) Proxy.newProxyInstance(
         });
 ```
 
-### 14.7 Reflexão moderna: MethodHandle, VarHandle e StackWalker
+### 14.7 Reflexão moderna: MethodHandle
 
-`MethodHandle` e `VarHandle` (java.lang.invoke) oferecem acesso de baixo nível que o
-JIT pode otimizar e inlinear melhor que `Method.invoke`/`Field.set`:
+`MethodHandle` (java.lang.invoke) oferece acesso de baixo nível que o JIT pode
+otimizar e inlinear melhor que `Method.invoke`/`Field.set`:
 
 ```java
 Method metodo = Pessoa.class.getDeclaredMethod("saudar", String.class);
 MethodHandle mh = MethodHandles.lookup().unreflect(metodo);
 String saida = (String) mh.invokeExact(pessoa, "Ana");   // tipos exatos no call site
-
-VarHandle nomeHandle = MethodHandles.privateLookupIn(Pessoa.class, MethodHandles.lookup())
-        .findVarHandle(Pessoa.class, "nome", String.class);
-nomeHandle.set(pessoa, "Ana");
 ```
 
 > `invokeExact` exige que os tipos estáticos do call site coincidam exatamente com o
 > `MethodType`; para conversão automática use `invoke` ou `asType`.
-> `privateLookupIn` em módulo nomeado exige que o pacote esteja `opens` ao módulo chamador.
-
-`StackWalker` (Java 9+) inspeciona a pilha sem criar uma exceção e com controle de
-quais frames expor (útil para logging e frameworks):
-
-```java
-List<StackWalker.StackFrame> frames = StackWalker.getInstance()
-        .walk(stream -> stream.limit(5).toList());
-```
 
 ### 14.8 Processamento de anotações em tempo de compilação
 
-O *annotation processing* (JSR 269, módulo `java.compiler`) roda durante o `javac`,
-lê anotações com o modelo `javax.lang.model` e pode **gerar código-fonte ou arquivos**
-via `Filer` — sem custo de reflexão em tempo de execução:
+O *annotation processing* (JSR 269) roda durante o `javac`, lê anotações com o modelo
+`javax.lang.model` e pode **gerar código-fonte ou arquivos** via `Filer` — sem custo de
+reflexão em tempo de execução:
 
 ```java
 @SupportedAnnotationTypes("com.exemplo.Auditavel")
@@ -2877,20 +2491,17 @@ javac -proc:none App.java          # desliga processamento (diagnóstico/seguran
 
 - Ferramentas como **Lombok**, **MapStruct**, **Dagger/Hilt**, **Immutables** e o
   gerador de metamodelo JPA usam esse mecanismo.
-- Vantagens: erros apontados no código-fonte durante a compilação, sem abertura de
-  pacotes (`opens`) e sem overhead de reflexão em produção.
-- Desde o Java 21/23, o `javac` alerta quando há processadores no classpath sem
-  declaração explícita; configure `-processorpath` ou `-processor` no build.
+- Vantagens: erros apontados no código-fonte durante a compilação e sem overhead de
+  reflexão em produção.
 
 ### 14.9 Cuidados, desempenho e escolha da abordagem
 
-- **Encapsulamento**: desde o Java 16/17 (JEP 396/403), o acesso reflexivo a internals
-  do JDK é fortemente encapsulado; `--illegal-access` foi removido. Em módulos nomeados,
-  abra apenas o pacote necessário com `opens pacote to modulo` ou `--add-opens` como
-  último recurso. O Security Manager foi permanentemente desabilitado no Java 24 (JEP 486).
+- **Encapsulamento**: `setAccessible(true)` é o mecanismo para acessar membros privados
+  via reflexão; use com parcimônia, pois quebra o encapsulamento e pode falhar sob um
+  `SecurityManager` com permissão restrita.
 - **Desempenho**: `Method.invoke`/`Field.get` fazem boxing e checagens de acesso e
   inibem inlining; cacheie objetos `Method`/`Field` (não os busque a cada chamada) ou
-  prefira `MethodHandle`/`VarHandle` em código sensível.
+  prefira `MethodHandle` em código sensível.
 - **Quando usar cada uma**:
   - *Processador de anotações*: gere código ou valide contratos conhecidos em compilação
     (mapeamentos, builders, DI estático).
@@ -2900,121 +2511,9 @@ javac -proc:none App.java          # desliga processamento (diagnóstico/seguran
 
 ---
 
-## 15. Módulos (JPMS)
+## 15. JVM, memória e desempenho
 
-Sistema de módulos introduzido no Java 9 para dependências explícitas e encapsulamento
-fino.
-
-### 15.1 module-info.java
-
-```java
-module com.noturno.editor {
-    requires java.logging;
-    requires transitive com.noturno.docs;   // quem usa o editor também vê docs
-    exports com.noturno.editor.api;
-    opens com.noturno.editor.modelo to com.fasterxml.jackson.databind;
-    uses com.noturno.editor.plugin.Plugin;
-    provides com.noturno.editor.plugin.Plugin
-            with com.noturno.editor.plugin.PluginPadrao;
-}
-```
-
-### 15.2 Diretivas
-
-| Diretiva | Significado |
-|---|---|
-| `requires` | depende de outro módulo |
-| `requires transitive` | repassa a dependência a quem depende de você |
-| `requires static` | dependência opcional em compilação |
-| `exports` | torna público o pacote para outros módulos |
-| `exports ... to X` | exporta só para módulos específicos |
-| `opens` | permite reflexão profunda |
-| `uses` | consome um serviço (`ServiceLoader`) |
-| `provides ... with` | implementa um serviço |
-
-### 15.3 Classpath x module path
-
-- **Classpath** (sem módulos): tudo visível, sem encapsulamento.
-- **Module path**: módulos com dependências e exportações declaradas.
-- Módulos automáticos: jars sem `module-info` viram módulos derivados do manifesto.
-- O módulo "unnamed" agrupa o que está no classpath.
-
-```bash
-javac --module-path libs -d out $(find src -name "*.java")
-java --module-path out:libs -m com.noturno.editor/com.noturno.editor.Main
-```
-
-### 15.4 Módulos do JDK
-
-```bash
-java --list-modules
-java --describe-module java.sql
-jlink --add-modules java.base,java.sql --output imagem-jre   # runtime enxuto
-```
-
-### 15.5 Migração
-
-1. Mantenha tudo no classpath inicialmente.
-2. Adicione `module-info.java` exigindo `java.base` e os módulos usados.
-3. Rode `jdeps` para descobrir dependências.
-4. Exporte apenas pacotes de API; abra pacotes só quando necessário para reflexão.
-5. Um módulo de cada vez; testes costumam complicar (use classpath nos testes).
-
-### 15.6 Flags de diagnóstico e escape
-
-```bash
-java --module-path out:libs -m app/com.exemplo.Main
-java --show-module-resolution -m app/com.exemplo.Main   # por que cada módulo foi resolvido
-jdeps --print-module-deps app.jar                        # módulos necessários ao jlink
-java --add-modules java.sql -m app/com.exemplo.Main      # inclui módulo não requires
-java --add-exports java.base/jdk.internal.ref=app ...    # escape para exports
-java --add-opens app/com.exemplo.modelo=jackson.databind ... # escape para reflexão
-```
-
-- `--add-exports` e `--add-opens` são **medidas temporárias** para migrar bibliotecas
-  legadas; prefira corrigir o `module-info.java` ou atualizar a dependência.
-- Módulos automáticos (jar sem `module-info.java` no module path) recebem nome a partir
-  do manifesto `Automatic-Module-Name` ou do nome do arquivo; **todos os seus pacotes
-  são exportados e abertos**.
-- Erros típicos: `module X not found`, `package Y is not visible`, `module X does not
-  export Y to Z`, `module X does not open Y to Z`.
-
-### 15.7 ServiceLoader na prática
-
-`uses`/`provides` substituem cadastros manuais de plugins e funcionam tanto no module
-path quanto no classpath (via `META-INF/services/`):
-
-```java
-// API (módulo api)
-public interface Plugin { String nome(); }
-
-// consumidor (module-info.java)
-module app {
-    requires api;
-    uses api.Plugin;
-}
-
-// provedor (module-info.java)
-module plugin.json {
-    requires api;
-    provides api.Plugin with plugin.json.PluginJson;
-}
-
-// consumo
-for (Plugin p : ServiceLoader.load(Plugin.class)) {
-    System.out.println(p.nome());
-}
-```
-
-Sem `module-info.java`, crie `META-INF/services/api.Plugin` contendo o nome totalmente
-qualificado da implementação. A implementação precisa ter construtor público sem
-argumentos; com `ServiceLoader`, o carregamento é **lazy** (instanciado ao iterar).
-
----
-
-## 16. JVM, memória e desempenho
-
-### 16.1 Arquitetura da JVM
+### 15.1 Arquitetura da JVM
 
 ```text
 .java --javac--> .class (bytecode)
@@ -3031,7 +2530,7 @@ argumentos; com `ServiceLoader`, o carregamento é **lazy** (instanciado ao iter
         (interpretador, JIT, GC)
 ```
 
-### 16.2 Memória
+### 15.2 Memória
 
 | Área | Guarda | Ciclo de vida |
 |---|---|---|
@@ -3045,7 +2544,7 @@ argumentos; com `ServiceLoader`, o carregamento é **lazy** (instanciado ao iter
 - A referência fica na stack; o objeto referenciado, no heap.
 - `OutOfMemoryError: Java heap space` ≠ `StackOverflowError` (recursão profunda).
 
-### 16.3 Garbage collection
+### 15.3 Garbage collection
 
 O GC encontra objetos **inalcançáveis** (sem caminho de referência a partir de raízes:
 stack, estáticos, JNI) e libera o espaço.
@@ -3058,41 +2557,38 @@ stack, estáticos, JNI) e libera o espaço.
 - Vazamentos em Java acontecem quando há **referências não intencionais** (listas
   estáticas que crescem, listeners não removidos, caches sem limite, ThreadLocal).
 
-### 16.4 Coletores
+### 15.4 Coletores
 
 | Coletor | Característica | Quando usar |
 |---|---|---|
 | **Serial** | single-thread, simples | containers pequenos, lotes |
-| **Parallel** | multithread, throughput | lotes que priorizam vazão |
-| **G1** (padrão desde 9) | regional, pausas previsíveis | padrão geral |
-| **ZGC** | ultrabaixa pausa (<1ms), heap grande; generacional desde Java 21 | serviços interativos e heaps enormes |
-| **Shenandoah** | baixa pausa; generacional desde Java 25 (JEP 521) | alternativa em OpenJDK |
+| **Parallel** (padrão) | multithread, throughput | lotes que priorizam vazão |
+| **G1** | regional, pausas previsíveis | quando a latência importa |
 
 ```bash
-java -XX:+UseG1GC -Xms512m -Xmx2g App
-java -XX:+UseZGC App
+java -XX:+UseParallelGC -Xms512m -Xmx2g App
+java -XX:+UseG1GC App
 java -XX:MaxGCPauseMillis=100 App
-java -Xlog:gc*:file=gc.log App     # log de GC (JDK 9+)
+java -XX:+PrintGCDetails -Xloggc:gc.log App   # log de GC
 ```
 
-### 16.5 Class loading
+### 15.5 Class loading
 
-- **Bootstrap** (java.base), **Platform** (outros módulos do JDK), **Application**
-  (classpath/module path).
+- **Bootstrap** (`rt.jar`), **Extension** (`ext/`) e **Application** (classpath).
 - Delegação para o pai: a classe é procurada no pai antes do filho.
 - Uma classe é identificada por nome + loader: o mesmo nome em loaders diferentes
   gera duas classes distintas.
 - `ClassNotFoundException` (não encontrada) ≠ `NoClassDefFoundError` (encontrada na
   compilação, faltou em execução ou falhou na inicialização).
 
-### 16.6 JIT
+### 15.6 JIT
 
 - Interpretador → C1 (compilação rápida) → C2 (otimizada).
 - **Tiered compilation** combina ambos.
 - Otimizações: inlining, escape analysis, loop unrolling, desvirtualização.
 - Aquecimento importa: JMH é a ferramenta correta para microbenchmarks.
 
-### 16.7 Erros de memória
+### 15.7 Erros de memória
 
 | Erro | Causa comum |
 |---|---|
@@ -3102,7 +2598,7 @@ java -Xlog:gc*:file=gc.log App     # log de GC (JDK 9+)
 | `StackOverflowError` | recursão infinita/profunda |
 | `GC overhead limit exceeded` | GC gastando quase todo o tempo |
 
-### 16.8 Diagnóstico
+### 15.8 Diagnóstico
 
 ```bash
 jps -l                        # processos Java
@@ -3114,12 +2610,10 @@ jmap -histo <pid> | head      # histograma de objetos
 jstat -gc <pid> 1000          # estatísticas de GC
 ```
 
-- **JFR** (Java Flight Recorder): `java -XX:StartFlightRecording:filename=app.jfr ...`
-  grave com jcmd e analise no JDK Mission Control.
 - Heap dump: analise no Eclipse MAT / VisualVM para achar as maiores retenções.
 - Thread dump: procure threads `BLOCKED`, deadlocks e pilhas repetidas.
 
-### 16.9 Flags comuns
+### 15.9 Flags comuns
 
 | Flag | Efeito |
 |---|---|
@@ -3135,7 +2629,7 @@ jstat -gc <pid> 1000          # estatísticas de GC
 Containers modernos respeitam limites de CPU/memória (cgroup), mas defina `-Xmx`
 ou `-XX:MaxRAMPercentage` explicitamente em produção para evitar surpresas.
 
-### 16.10 Referências especiais, Cleaner e finalização
+### 15.10 Referências especiais e finalização
 
 Além da referência forte normal, `java.lang.ref` oferece graus mais fracos:
 
@@ -3145,49 +2639,15 @@ Além da referência forte normal, `java.lang.ref` oferece graus mais fracos:
 | `WeakReference<T>` | no próximo GC, se só ela aponta | `WeakHashMap`, listeners sem reter o emitente |
 | `PhantomReference<T>` | após o objeto ser coletado | notificação de limpeza (com `ReferenceQueue`) |
 
-`Cleaner` (Java 9+) é a forma recomendada de limpar recursos não gerenciados quando
-um objeto se torna inalcançável, substituindo `finalize()` (depreciado para remoção
-desde o Java 18):
-
-```java
-class RecursoNativo implements AutoCloseable {
-    private static final Cleaner CLEANER = Cleaner.create();
-    private final Cleaner.Cleanable cleanable;
-
-    RecursoNativo(long ptr) {
-        // A ação de limpeza NÃO pode capturar `this`, senão o objeto nunca é coletado.
-        cleanable = CLEANER.register(this, () -> liberarMemoriaNativa(ptr));
-    }
-
-    @Override public void close() { cleanable.clean(); }  // limpeza determinística
-}
-```
-
-> `Cleaner` é **rede de segurança**, não mecanismo principal: a ação registrada não
-> deve referenciar o objeto registrado. Sempre prefira try-with-resources para
-> determinar exatamente quando o recurso é liberado.
-
-### 16.11 JFR na prática
-
-```bash
-java -XX:StartFlightRecording=filename=app.jfr,settings=profile,duration=60s -jar app.jar
-jcmd <pid> JFR.start name=diag settings=profile
-jcmd <pid> JFR.dump name=diag filename=diag.jfr
-jcmd <pid> JFR.stop name=diag
-jfr print --events GC,ThreadStart app.jfr
-```
-
-- **JFR** (Java Flight Recorder) tem overhead baixo e é habilitável em produção;
-  analise os gravadores no **JDK Mission Control** (perfil de CPU, alocações, GC,
-  locks, I/O).
-- Para benchmarks de micro-operações, use **JMH** (não meça com `System.currentTimeMillis`
-  em poucas iterações): ele controla aquecimento, fork e eliminação de código morto.
+`Object.finalize()` roda de forma imprevisível (a critério do GC), pode ressuscitar o
+objeto e atrasar a coleta: **não** conte com ele para liberar recursos. Prefira
+try-with-resources para tornar determinística a liberação.
 
 ---
 
-## 17. Testes automatizados
+## 16. Testes automatizados
 
-### 17.1 JUnit 5 básico
+### 16.1 JUnit 5 básico
 
 ```java
 import org.junit.jupiter.api.Test;
@@ -3202,7 +2662,7 @@ class CalculadoraTest {
 }
 ```
 
-### 17.2 Asserções
+### 16.2 Asserções
 
 ```java
 assertEquals(esperado, atual);
@@ -3226,7 +2686,7 @@ assertThat(lista).hasSize(3).contains("a").doesNotContain("z");
 assertThat(excecao).hasMessageContaining("inválido");
 ```
 
-### 17.3 Ciclo de vida
+### 16.3 Ciclo de vida
 
 ```java
 @BeforeEach void preparar() { }   // antes de cada teste
@@ -3238,7 +2698,7 @@ assertThat(excecao).hasMessageContaining("inválido");
 @DisplayName("soma de positivos")
 ```
 
-### 17.4 Testes parametrizados
+### 16.4 Testes parametrizados
 
 ```java
 @ParameterizedTest
@@ -3250,7 +2710,7 @@ void deveSerPositivo(int n) { assertTrue(n > 0); }
 void soma(int a, int b, int esperado) { assertEquals(esperado, c.soma(a, b)); }
 ```
 
-### 17.5 Exceções
+### 16.5 Exceções
 
 ```java
 IllegalArgumentException ex = assertThrows(
@@ -3259,10 +2719,10 @@ IllegalArgumentException ex = assertThrows(
 assertEquals("valor inválido", ex.getMessage());
 ```
 
-### 17.6 Dublês de teste (Mockito)
+### 16.6 Dublês de teste (Mockito)
 
 ```java
-// dependencias de teste: org.mockito:mockito-core e junit-jupiter
+// dependências de teste: org.mockito:mockito-core e junit-jupiter
 Repositorio repo = mock(Repositorio.class);
 when(repo.buscar(42L)).thenReturn(new Usuario("Ana"));
 verify(repo, times(1)).buscar(42L);
@@ -3271,7 +2731,7 @@ verify(repo, times(1)).buscar(42L);
 Prefira dublês simples (fakes/stubs manuais) quando a interface é pequena; mocks
 acoplam o teste à implementação.
 
-### 17.7 Boas práticas
+### 16.7 Boas práticas
 
 - Arrume (Arrange), execute (Act), verifique (Assert).
 - Nome do teste descreve o comportamento (`deveRecusarSaldoNegativo`, não `test1`).
@@ -3283,7 +2743,7 @@ acoplam o teste à implementação.
 - Testes de integração (banco, HTTP) separados dos unitários, com Testcontainers
   quando precisar de dependências reais.
 
-### 17.8 Recursos avançados do JUnit 5
+### 16.8 Recursos avançados do JUnit 5
 
 ```java
 @Tag("rapido")
@@ -3306,12 +2766,12 @@ class CalculadoraTest {
 
 @ParameterizedTest
 @EnumSource(Status.class)                         // todos os valores do enum
-void todoStatusTemDescricao(Status s) { assertFalse(s.descricao().isBlank()); }
+void todoStatusTemDescricao(Status s) { assertFalse(s.descricao().trim().isEmpty()); }
 
 @ParameterizedTest
 @NullAndEmptySource
 @ValueSource(strings = {"  ", "\t"})
-void deveRejeitarTextoVazio(String texto) { assertTrue(texto == null || texto.isBlank()); }
+void deveRejeitarTextoVazio(String texto) { assertTrue(texto == null || texto.trim().isEmpty()); }
 
 @ParameterizedTest
 @MethodSource("casos")
@@ -3344,7 +2804,7 @@ class PedidoServiceTest {
 }
 ```
 
-### 17.9 Qualidade, determinismo e paralelismo
+### 16.9 Qualidade, determinismo e paralelismo
 
 - **Testes concorrentes**: use `CountDownLatch`/`CyclicBarrier` para forçar a
   interleaving desejada; `jcstress` testa garantias de memória e condições de corrida.
@@ -3360,32 +2820,24 @@ class PedidoServiceTest {
 
 ---
 
-## 18. Ferramentas, compilação e build
+## 17. Ferramentas, compilação e build
 
-### 18.1 Ferramentas do JDK
+### 17.1 Ferramentas do JDK
 
 | Comando | Função |
 |---|---|
 | `javac` | compila `.java` → `.class` |
-| `java` | executa classes/jars e single-file source |
+| `java` | executa classes e jars |
 | `jar` | empacota arquivos em `.jar` |
 | `javadoc` | gera documentação HTML a partir de comentários |
-| `jshell` | REPL interativo |
-| `jlink` | cria runtime modular customizado |
-| `jpackage` | gera instaladores nativos (exe, msi, deb, rpm, dmg) |
-| `jdeps` | analisa dependências |
+| `javap` | desmonta o bytecode de `.class` |
+| `jdeps` | analisa dependências de classes/jars |
 | `jcmd`, `jstack`, `jmap`, `jstat`, `jps` | diagnóstico |
 | `keytool` | chaves e certificados |
-| `signjar`/`jarsigner` | assinatura de jars |
+| `jarsigner` | assinatura de jars |
+| `native2ascii`, `orbd`, `rmic`, `rmiregistry` | utilitários legados do JDK |
 
-Executar um único arquivo sem compilar manualmente:
-
-```bash
-java HelloWorld.java
-jshell
-```
-
-### 18.2 Maven
+### 17.2 Maven
 
 `pom.xml` mínimo:
 
@@ -3396,7 +2848,8 @@ jshell
   <artifactId>editor</artifactId>
   <version>1.0.0</version>
   <properties>
-    <maven.compiler.release>21</maven.compiler.release>
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
   <dependencies>
@@ -3419,12 +2872,12 @@ mvn install          # instala no repositório local
 mvn dependency:tree
 ```
 
-### 18.3 Gradle
+### 17.3 Gradle
 
 ```kotlin
 // build.gradle.kts
 plugins { java; application }
-java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+java { toolchain { languageVersion = JavaLanguageVersion.of(8) } }
 repositories { mavenCentral() }
 dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
@@ -3439,7 +2892,7 @@ gradle build
 ./gradlew tasks      # wrapper fixa a versão
 ```
 
-### 18.4 Dependências e escopos
+### 17.4 Dependências e escopos
 
 | Escopo Maven | Uso |
 |---|---|
@@ -3451,27 +2904,26 @@ gradle build
 
 Evite guerras de versões: use BOMs (`dependencyManagement`) e o `mvn dependency:tree`.
 
-### 18.5 IDEs
+### 17.5 IDEs
 
 IntelliJ IDEA, Eclipse e VS Code (com Extension Pack for Java) são os mais comuns.
 Recursos que valem aprender: refatoração automática, navegação de símbolo, debugger
 com breakpoints condicionais, inspeções e integração com o build.
 
-### 18.6 Empacotamento
+### 17.6 Empacotamento
 
 ```bash
 jar --create --file app.jar --main-class com.noturno.Main -C out .
 java -jar app.jar
-jpackage --type exe --name Noturno --input . --main-jar app.jar
 ```
 
 Para aplicações com dependências, Maven Shade/Gradle Shadow geram "fat jars";
 alternativamente, distribua `lib/` + manifesto `Class-Path`.
 
-### 18.7 javac e javadoc na prática
+### 17.7 javac e javadoc na prática
 
 ```bash
-javac --release 21 -encoding UTF-8 -Xlint:all -Werror -d out \
+javac -source 8 -target 8 -encoding UTF-8 -Xlint:all -Werror -d out \
       -cp "libs/*" $(find src/main/java -name "*.java")
 java -cp "out:libs/*" com.exemplo.Main
 
@@ -3481,10 +2933,10 @@ javadoc -d docs -encoding UTF-8 -Xdoclint:all \
 
 | Opção | Por que usar |
 |---|---|
-| `--release N` | compila contra a API de uma versão específica do JDK |
+| `-source 8` / `-target 8` | compila voltado para o Java 8 |
 | `-encoding UTF-8` | evita depender do charset do sistema |
 | `-Xlint:all` / `-Werror` | expõe avisos e falha o build se houver algum |
-| `-cp` / `--class-path` | lista diretórios e jars de dependências |
+| `-cp` / `-classpath` | lista diretórios e jars de dependências |
 | `-s dir` | diretório onde processadores geram código-fonte |
 | `-proc:none` | desliga annotation processing |
 | `-g` / `-g:none` | inclui (ou remove) informações de debug (`-g:vars,lines,source`) |
@@ -3492,7 +2944,7 @@ javadoc -d docs -encoding UTF-8 -Xdoclint:all \
 Tags de Javadoc mais usadas: `@param`, `@return`, `@throws`, `@since`, `@deprecated`,
 `@see`, `{@link Tipo#membro}`, `{@code expressao}`, `{@literal <texto>}`.
 
-### 18.8 CI, qualidade e dependências
+### 17.8 CI, qualidade e dependências
 
 - **CI** (GitHub Actions, GitLab CI, Jenkins): rode `mvn clean verify` ou
   `./gradlew check` em cada PR, fixando a versão do JDK com toolchain.
@@ -3507,9 +2959,9 @@ Tags de Javadoc mais usadas: `@param`, `@return`, `@throws`, `@since`, `@depreca
 
 ---
 
-## 19. Boas práticas, padrões e armadilhas
+## 18. Boas práticas, padrões e armadilhas
 
-### 19.1 Nomenclatura e estilo
+### 18.1 Nomenclatura e estilo
 
 - Use nomes que expressem intenção (`calcularTotalComDesconto`, não `calc`).
 - Métodos começam com verbo; booleanos com `is`/`has`/`pode`.
@@ -3517,36 +2969,36 @@ Tags de Javadoc mais usadas: `@param`, `@return`, `@throws`, `@since`, `@depreca
 - Métodos curtos, uma responsabilidade; classes coesas.
 - Formate com automatizador (IDE/Spotless) para não discutir estilo em review.
 
-### 19.2 Tratamento de null
+### 18.2 Tratamento de null
 
 - Valide parâmetros públicos com `Objects.requireNonNull`.
 - Retorne `Optional` quando a ausência é normal; retorne coleções vazias em vez de null.
 - Prefira tipos que não admitem null quando possível.
 - Anotações de nulidade documentam intenção e alimentam analisadores estáticos: o
-  JDK não tem `@Nullable`/`@NonNull` padrão; use **JSpecify** (`@NullMarked`,
-  `@Nullable`), Checker Framework ou JetBrains (ver 14.4).
+  JDK não tem `@Nullable`/`@NonNull` padrão; use Checker Framework ou JetBrains
+  Annotations (ver 14.4).
 
-### 19.3 equals, hashCode e imutabilidade
+### 18.3 equals, hashCode e imutabilidade
 
 - Sobrescreva sempre os dois juntos.
 - Use `Objects.equals`/`Objects.hash`.
 - Não inclua campos mutáveis no `hashCode` de chaves de mapas.
 - Prefira campos `final` e cópias defensivas.
 
-### 19.4 Exceções
+### 18.4 Exceções
 
 - Não engula exceções; trate ou propague.
 - Preserve a causa original.
 - Não use exceções no fluxo normal.
 - Mensagens: o que falhou, com qual valor e o que fazer.
 
-### 19.5 Recursos
+### 18.5 Recursos
 
 - try-with-resources sempre.
 - Feche `Stream` de diretórios, conexões, `ExecutorService`.
 - Em servidores, cuidado com recursos por requisição.
 
-### 19.6 Logging
+### 18.6 Logging
 
 ```java
 private static final Logger log = LoggerFactory.getLogger(MinhaClasse.class);
@@ -3560,7 +3012,7 @@ log.error("falha ao salvar pedido {}", pedidoId, excecao);
   WARN para recuperável, ERROR para falhas.
 - Não logue e relance ao mesmo tempo sem necessidade (evita duplicação de erro).
 
-### 19.7 Segurança básica
+### 18.7 Segurança básica
 
 - Nunca guarde segredos no código ou no repositório; use variáveis de ambiente
   ou cofres.
@@ -3570,7 +3022,7 @@ log.error("falha ao salvar pedido {}", pedidoId, excecao);
 - Não desserialize dados não confiáveis (`ObjectInputStream` é perigoso).
 - Habilite HTTPS e valide certificados; evite `TrustManager` permissivo.
 
-### 19.8 Armadilhas clássicas
+### 18.8 Armadilhas clássicas
 
 | Armadilha | Correção |
 |---|---|
@@ -3581,19 +3033,19 @@ log.error("falha ao salvar pedido {}", pedidoId, excecao);
 | `subList`/`Arrays.asList` como cópia | são visões/tamanho fixo |
 | Modificar coleção durante for-each | `removeIf` ou iterator |
 | `SimpleDateFormat` compartilhado | `DateTimeFormatter` |
-| `finalize()` | use try-with-resources (depreciado para remoção) |
+| `finalize()` | use try-with-resources |
 | Capturar `Exception` e engolir | trate/propague |
 | `Stack`/`Vector`/`Hashtable` | `ArrayDeque`/`ArrayList`/`ConcurrentHashMap` |
 | Divisão inteira inesperada | converta para `double` |
 | Overflow silencioso de `int` | `Math.addExact` ou `long` |
-| `null` em `List.of`/`Map.of` | remova ou use `Collections` |
+| `null` em coleções imutáveis | valide antes de inserir |
 | Chamar `run()` em vez de `start()` | `Thread.start()` |
 | Deadlock com locks em ordens diferentes | ordem global de aquisição |
 | Regex catastrófico | limites de entrada, revisar padrão |
 | `File.delete()` ignorado | checar retorno ou usar `Files.delete` |
 | Race conditions em campos compartilhados | sincronização/atômicos |
 
-### 19.9 SOLID
+### 18.9 SOLID
 
 - **S**ingle Responsibility: uma razão para mudar.
 - **O**pen/Closed: aberto para extensão, fechado para modificação.
@@ -3609,7 +3061,7 @@ public class PedidoService {
 }
 ```
 
-### 19.10 Legibilidade e complexidade
+### 18.10 Legibilidade e complexidade
 
 - Prefira clareza a esperteza; código é lido mais vezes do que escrito.
 - Evite métodos com muitos parâmetros booleanos (`criar(true, false, 10)`).
@@ -3618,7 +3070,7 @@ public class PedidoService {
 - Medir: `cyclomatic complexity` alta é sinal de refatoração.
 - Otimize só com evidência (profile, benchmark, métrica).
 
-### 19.11 Design de API
+### 18.11 Design de API
 
 - Prefira parâmetros e retornos **não nulos**; documente nulidade com `@Nullable`
   quando realmente fizer parte do contrato.
@@ -3628,12 +3080,12 @@ public class PedidoService {
   soltos quando isso evitar erros de validação repetidos.
 - Exponha o mínimo (`private` → package → `public`); uma API pública é um compromisso
   de longo prazo, difícil de mudar sem quebrar consumidores.
-- Marque APIs a remover com `@Deprecated(since = "...", forRemoval = true)` e forneça
-  alternativa migratória; documente com `@since`, `@throws` e exemplos em Javadoc.
+- Marque APIs a remover com `@Deprecated` e forneça alternativa migratória;
+  documente com `@since`, `@throws` e exemplos em Javadoc.
 - Retorne coleções imutáveis ou vazias em vez de `null`; faça cópias defensivas de
-  entradas mutáveis (ver 7.14).
+  entradas mutáveis (ver 7.13).
 
-### 19.12 Segurança adicional
+### 18.12 Segurança adicional
 
 - **Senhas**: nunca armazene em texto puro nem use `MessageDigest` direto; use
   **Argon2id**, **bcrypt** ou **PBKDF2** com salt e custo configurável (ex.: BCrypt,
@@ -3646,20 +3098,21 @@ public class PedidoService {
   nonce/IV com a mesma chave; gerencie chaves em cofre/HSM, não no código.
 - **OWASP Top 10**: controle de acesso, injection, SSRF, configuração insegura e
   dependências vulneráveis são as causas mais comuns de incidentes em aplicações Java.
-- **Deserialização e XML**: configure `ObjectInputFilter` se não puder eliminar
-  `ObjectInputStream`; desabilite DTD/external entities em parsers XML
+- **Deserialização e XML**: considere evitar `ObjectInputStream` com dados não
+  confiáveis (o Java 8 não oferece filtros nativos; valide as classes esperadas);
+  desabilite DTD/external entities em parsers XML
   (`XMLConstants.FEATURE_SECURE_PROCESSING`) para evitar XXE.
 - **Segredos em memória**: minimize o tempo de vida de `char[]` de senha e limpe-o
   após uso; `String` imutável permanece no heap até o GC.
 
 ---
 
-## 20. Palavras-chave e termos da linguagem
+## 19. Palavras-chave e termos da linguagem
 
-Esta seção descreve cada palavra reservada, literal e palavra contextual de Java.
+Esta seção descreve cada palavra reservada, literal e termo de Java 8.
 Cada título é a própria palavra, para consulta rápida.
 
-### 20.1 Classificação
+### 19.1 Classificação
 
 | Grupo | Palavras |
 |---|---|
@@ -3673,12 +3126,8 @@ Cada título é a própria palavra, para consulta rápida.
 | Especial | `assert` |
 | Tipo de retorno | `void` |
 | Anotações | `@interface` (declaração de tipo de anotação) |
-| Contextuais | `var` `record` `sealed` `permits` `non-sealed` `yield` `module` `requires` `transitive` `exports` `opens` `to` `uses` `provides` `with` `open` `when` `import module` |
 
-> `_` (underscore sozinho) também é reservada desde o Java 9; no Java 22+ é usada
-> como padrão sem nome em variáveis e record patterns.
-
-### abstract
+### `abstract`
 
 **Categoria:** modificador.
 
@@ -3706,7 +3155,7 @@ Notas:
 - Use `abstract` quando há estado/implementação compartilhada; para contrato puro,
   prefira `interface`.
 
-### assert
+### `assert`
 
 **Categoria:** especial.
 
@@ -3726,7 +3175,7 @@ Notas:
 - Nunca coloque efeitos colaterais na expressão: ela não executa com as asserções
   desligadas.
 
-### boolean
+### `boolean`
 
 **Categoria:** tipo primitivo.
 
@@ -3750,7 +3199,7 @@ Notas:
 - Valor padrão de campo: `false`; variável local precisa ser inicializada.
 - `Boolean` é o wrapper e pode ser `null` (cuidado no unboxing).
 
-### break
+### `break`
 
 **Categoria:** controle de fluxo.
 
@@ -3772,10 +3221,9 @@ for (int i = 0; i < 3; i++) {
 Notas:
 
 - Em `switch` tradicional, sem `break` ocorre fall-through.
-- Em `switch` com seta (`case X ->`), o `break` é implícito.
 - Rótulos (`externo:`) só valem para laços e switches.
 
-### byte
+### `byte`
 
 **Categoria:** tipo primitivo.
 
@@ -3793,7 +3241,7 @@ Notas:
 - Aritmética promove para `int`: `byte x = 1; x = (byte)(x + 1);` exige cast.
 - `Byte.MIN_VALUE` / `Byte.MAX_VALUE` dão os limites.
 
-### case
+### `case`
 
 **Categoria:** controle de fluxo.
 
@@ -3801,25 +3249,20 @@ Rótulo de alternativa dentro de `switch`.
 
 ```java
 switch (dia) {
-    case 1, 7: System.out.println("fim de semana"); break;
+    case 1:
+    case 7: System.out.println("fim de semana"); break;
     case 2: System.out.println("segunda"); break;
     default: System.out.println("outro");
 }
-
-String tipo = switch (dia) {
-    case 1, 7 -> "fim de semana";
-    default -> "dia útil";
-};
 ```
 
 Notas:
 
 - Os valores devem ser constantes (literais, `final` constantes, enum, `String`).
 - Um `case` não pode repetir o mesmo valor.
-- Com setas, não há fall-through.
-- No Java 21, `case` também aceita tipos e padrões (`case Integer i ->`).
+- Sem `break`, o fluxo "cai" no próximo `case` (fall-through).
 
-### catch
+### `catch`
 
 **Categoria:** tratamento de exceções.
 
@@ -3841,7 +3284,7 @@ Notas:
 - Nunca deixe o bloco vazio: trate, logue ou relance com contexto.
 - Multi-catch não permite reatribuir a variável.
 
-### char
+### `char`
 
 **Categoria:** tipo primitivo.
 
@@ -3864,7 +3307,7 @@ Notas:
 - `char + int` resulta em `int`; cast necessário para voltar a `char`.
 - `Character` tem utilitários: `isLetter`, `isWhitespace`, `getNumericValue` etc.
 
-### class
+### `class`
 
 **Categoria:** declaração.
 
@@ -3883,12 +3326,12 @@ public class Pessoa {
 Notas:
 
 - Arquivo `.java` com classe `public` deve ter o mesmo nome da classe.
-- Classes podem ser `abstract`, `final` ou `sealed` (mutuamente exclusivos em parte).
+- Classes podem ser `abstract` ou `final` (mutuamente exclusivos).
 - Toda classe estende implicitamente `Object` (direta ou indiretamente).
 - `Pessoa.class` é o objeto `Class<Pessoa>` usado em reflexão.
 - Classes aninhadas: `static class` (aninhada), `class` (interna), local e anônima.
 
-### const
+### `const`
 
 **Categoria:** reservada sem uso.
 
@@ -3904,7 +3347,7 @@ Notas:
 - `const` não pode ser usada como identificador nem compila como modificador.
 - `static final` com literal é constante de compilação e pode ser inlined.
 
-### continue
+### `continue`
 
 **Categoria:** controle de fluxo.
 
@@ -3922,7 +3365,7 @@ Notas:
 - Com rótulo, continua o laço indicado: `continue externo;`.
 - Não existe `continue` para `switch`.
 
-### default
+### `default`
 
 **Categoria:** controle de fluxo / modificador de interface.
 
@@ -3934,8 +3377,8 @@ Três usos:
 
 ```java
 switch (status) {
-    case ATIVO -> ...
-    default -> ...
+    case ATIVO: ativar(); break;
+    default: tratarOutro();
 }
 
 public interface Forma {
@@ -3952,7 +3395,7 @@ Notas:
 - Interfaces podem ter vários `default`, mas conflitos exigem sobrescrita.
 - Em anotações, `default` define o valor quando o elemento é omitido.
 
-### do
+### `do`
 
 **Categoria:** controle de fluxo.
 
@@ -3970,7 +3413,7 @@ Notas:
 - Termina obrigatoriamente com `;` após o `while`.
 - Use quando precisar executar antes de testar (menus, validação interativa).
 
-### double
+### `double`
 
 **Categoria:** tipo primitivo.
 
@@ -3993,7 +3436,7 @@ Notas:
 - Divisão por zero em ponto flutuante gera `Infinity`, não exceção.
 - Prefira `double` a `float` salvo quando memória for crítica.
 
-### else
+### `else`
 
 **Categoria:** controle de fluxo.
 
@@ -4015,7 +3458,7 @@ Notas:
 - Para escolha entre valores, o ternário `cond ? a : b` é mais curto.
 - Encadeamentos longos de `if/else` podem ser `switch` ou polimorfismo.
 
-### enum
+### `enum`
 
 **Categoria:** declaração.
 
@@ -4038,7 +3481,7 @@ Notas:
 - `EnumSet`/`EnumMap` são as coleções mais eficientes para eles.
 - `ordinal()` depende da ordem de declaração: não persista.
 
-### extends
+### `extends`
 
 **Categoria:** declaração / herança.
 
@@ -4060,7 +3503,7 @@ Notas:
 - Em generics: `T extends Classe & Interface1 & Interface2` (classe primeiro).
 - `extends` em wildcard limita o máximo (`? extends Number`): leitura.
 
-### final
+### `final`
 
 **Categoria:** modificador.
 
@@ -4083,7 +3526,7 @@ Notas:
 - `final` em parâmetros documenta que não serão reatribuídos.
 - Não garante imutabilidade do objeto referenciado.
 
-### finally
+### `finally`
 
 **Categoria:** tratamento de exceções.
 
@@ -4106,7 +3549,7 @@ Notas:
 - Não executa se a JVM for encerrada (`System.exit`) ou em crash.
 - Para fechar recursos, prefira try-with-resources (mais seguro e menos verboso).
 
-### float
+### `float`
 
 **Categoria:** tipo primitivo.
 
@@ -4124,7 +3567,7 @@ Notas:
 - Operações costumam promover para `double` se misturado.
 - Mesmos cuidados do `double`: comparação com tolerância, `NaN`, `Infinity`.
 
-### for
+### `for`
 
 **Categoria:** controle de fluxo.
 
@@ -4147,7 +3590,7 @@ Notas:
 - Não modifique a coleção durante o for-each (ConcurrentModificationException).
 - Para remover, use `removeIf` ou iterador.
 
-### goto
+### `goto`
 
 **Categoria:** reservada sem uso.
 
@@ -4167,7 +3610,7 @@ Notas:
 
 - `goto` não pode ser usada como identificador.
 
-### if
+### `if`
 
 **Categoria:** controle de fluxo.
 
@@ -4197,7 +3640,7 @@ void salvar(Usuario u) {
 }
 ```
 
-### implements
+### `implements`
 
 **Categoria:** declaração / herança.
 
@@ -4214,10 +3657,10 @@ Notas:
 
 - A classe precisa implementar todos os métodos abstratos ou ser `abstract`.
 - Métodos `default` podem ser herdados ou sobrescritos.
-- Interfaces também podem ser implementadas por enums e records.
+- Interfaces também podem ser implementadas por enums.
 - Conflito de `default` de duas interfaces exige sobrescrita (ou `Interface.super.metodo()`).
 
-### import
+### `import`
 
 **Categoria:** declaração.
 
@@ -4237,10 +3680,8 @@ Notas:
 - Wildcard `*` não importa subpacotes.
 - Nomes em conflito exigem nome totalmente qualificado (`java.util.Date`).
 - Imports estáticos trazem membros `static`.
-- Desde o Java 25, `import module java.base;` importa todos os pacotes exportados
-  por um módulo (e transitivos); veja 2.7 e JEP 511.
 
-### instanceof
+### `instanceof`
 
 **Categoria:** operador de tipo.
 
@@ -4249,11 +3690,7 @@ para `null`.
 
 ```java
 if (obj instanceof String) {
-    String s = (String) obj;
-}
-
-// pattern matching (Java 16+)
-if (obj instanceof String s && !s.isBlank()) {
+    String s = (String) obj;   // cast explícito após o teste
     System.out.println(s.length());
 }
 ```
@@ -4262,10 +3699,10 @@ Notas:
 
 - Com generics, o teste é sobre o tipo bruto (`list instanceof List`, não
   `List<String>`).
-- O padrão `instanceof Tipo nome` já declara a variável convertida.
-- Em `switch` com padrões (Java 21), substitui cadeias de `if`.
+- Testar contra `null` retorna `false`; não lança exceção.
+- Combina bem com `getClass()` e com casts seguros em hierarquias conhecidas.
 
-### int
+### `int`
 
 **Categoria:** tipo primitivo.
 
@@ -4290,7 +3727,7 @@ Notas:
 - Fluxos de caixa (dinheiro) não devem usar `int` nem `double`; use `long` em
   centavos ou `BigDecimal`.
 
-### interface
+### `interface`
 
 **Categoria:** declaração.
 
@@ -4308,12 +3745,12 @@ Notas:
 
 - Métodos abstratos são implicitamente `public`.
 - Campos são implicitamente `public static final`.
-- Desde Java 8: métodos `default` e `static`; desde 9: métodos `private`.
-- Interfaces podem estender várias outras e ser `sealed`.
+- Desde o Java 8: métodos `default` e `static`.
+- Interfaces podem estender várias outras.
 - Não podem ser instanciadas nem ter construtores.
 - Com um único método abstrato, são funcionais (lambdas).
 
-### long
+### `long`
 
 **Categoria:** tipo primitivo.
 
@@ -4333,12 +3770,11 @@ Notas:
 - `Long` é wrapper (`null` possível); compare com `equals`.
 - `long` para dinheiro em centavos ou `BigDecimal` para valores decimais exatos.
 
-
-### native
+### `native`
 
 **Categoria:** modificador.
 
-Indica que o método é implementado fora de Java (em C/C++ via JNI, ou FFM API).
+Indica que o método é implementado fora de Java (em C/C++ via JNI).
 
 ```java
 public class Ponte {
@@ -4351,9 +3787,8 @@ Notas:
 
 - Tem corpo em outra linguagem; em Java termina com `;`.
 - Use com parcimônia: quebra portabilidade e segurança de memória.
-- Alternativas modernas: `java.lang.foreign` (FFM, Java 22+) para chamar C sem JNI.
 
-### new
+### `new`
 
 **Categoria:** operador.
 
@@ -4369,11 +3804,10 @@ Runnable r = new Runnable() { public void run() { } };   // classe anônima
 Notas:
 
 - Aloca no heap e devolve referência.
-- Com `record`: `new Ponto(1, 2)`.
 - Arrays com `new` são inicializados com valores padrão.
-- Prefira fábricas (`List.of`, `Optional.of`) quando escondem implementação.
+- Prefira fábricas (`Optional.of`, `Collections.emptyList`) quando escondem implementação.
 
-### package
+### `package`
 
 **Categoria:** declaração.
 
@@ -4393,7 +3827,7 @@ Notas:
 - `java.lang` é importado implicitamente; pacotes sem declaração ficam no
   "pacote padrão" (evite).
 
-### private
+### `private`
 
 **Categoria:** modificador de acesso.
 
@@ -4412,7 +3846,7 @@ Notas:
 - É o padrão recomendado para campos.
 - Construtores `private` controlam instanciação (`MathUtil`, singletons, builders).
 
-### protected
+### `protected`
 
 **Categoria:** modificador de acesso.
 
@@ -4431,7 +3865,7 @@ Notas:
   instância qualquer do supertipo.
 - Use para pontos de extensão legítimos; expõe detalhes a subclasses.
 
-### public
+### `public`
 
 **Categoria:** modificador de acesso.
 
@@ -4447,7 +3881,7 @@ Notas:
 - Em interfaces, membros são implicitamente públicos.
 - Evite campos públicos mutáveis; prefira `private` + acessores.
 
-### return
+### `return`
 
 **Categoria:** controle de fluxo.
 
@@ -4463,9 +3897,9 @@ Notas:
 
 - Toda rota de um método não `void` precisa retornar ou lançar.
 - `return` dentro de `finally` descarta exceções: evite.
-- Em lambdas, `return` retorna da lambda; em blocos, precisa de `yield` no switch.
+- Em lambdas, `return` retorna da lambda.
 
-### short
+### `short`
 
 **Categoria:** tipo primitivo.
 
@@ -4482,7 +3916,7 @@ Notas:
 - Promovido a `int` em aritmética: exige cast para voltar.
 - `Short.MIN_VALUE` / `Short.MAX_VALUE` dão os limites.
 
-### static
+### `static`
 
 **Categoria:** modificador.
 
@@ -4512,7 +3946,7 @@ Notas:
 - Não é possível declarar método `static` abstrato.
 - Import estático: `import static java.lang.Math.max;`.
 
-### strictfp
+### `strictfp`
 
 **Categoria:** modificador.
 
@@ -4527,10 +3961,10 @@ public strictfp class Calculo {
 
 Notas:
 
-- Desde o Java 17, todas as operações são estritas por padrão (JEP 306), então
-  `strictfp` é aceito mas redundante.
+- `strictfp` garante resultados idênticos em todas as plataformas; sem ele, a JVM
+  pode usar precisão estendida em cálculos intermediários.
 
-### super
+### `super`
 
 **Categoria:** referência.
 
@@ -4550,17 +3984,16 @@ public class Cachorro extends Animal {
 
 Notas:
 
-- Tradicionalmente `super(...)` era a primeira instrução do construtor; desde o Java 25
-  (JEP 513), instruções sem acesso a `this`/`super` podem precedê-lo (ver 5.6).
+- `super(...)` precisa ser a primeira instrução do construtor.
 - Todo construtor chama `super()` implicitamente quando nenhum é indicado e não há
   chamada `this(...)`.
 - `super.metodo()` não é polimórfico: chama a versão da superclasse.
 
-### switch
+### `switch`
 
 **Categoria:** controle de fluxo.
 
-Seleciona uma alternativa com base em um valor (statement ou expressão).
+Seleciona uma alternativa com base em um valor.
 
 ```java
 switch (status) {
@@ -4570,23 +4003,16 @@ switch (status) {
     default:
         ignorar();
 }
-
-String texto = switch (status) {
-    case ATIVO -> "ativo";
-    case INATIVO -> "inativo";
-};
 ```
 
 Notas:
 
 - Aceita `int`/`char`/`byte`/`short`, enum, `String` (7+) e wrappers.
 - Não aceita `long`, `float`, `double` nem `boolean`.
-- Sem `break`, há fall-through no formato clássico.
-- Com setas (`->`), não há fall-through e não se usa `break`.
-- Como expressão, precisa ser exaustivo ou ter `default`.
-- Java 21: `case null`, padrões de tipo, guardas `when` e record patterns.
+- Sem `break`, há fall-through.
+- `default` é opcional, mas útil para cobrir valores não tratados.
 
-### synchronized
+### `synchronized`
 
 **Categoria:** modificador.
 
@@ -4610,9 +4036,8 @@ Notas:
 - É reentrante na mesma thread.
 - Seções longas bloqueiam todas as threads: mantenha curto e sem I/O.
 - Prefira `ReentrantLock`, `AtomicInteger` ou coleções concorrentes quando fizer sentido.
-- Em virtual threads, `synchronized` em trecho bloqueante pode causar pinning.
 
-### this
+### `this`
 
 **Categoria:** referência.
 
@@ -4633,12 +4058,11 @@ public class Pessoa {
 Notas:
 
 - Em lambda, `this` aponta para a classe envolvente (diferente de classe anônima).
-- `this(...)` tradicionalmente devia ser a primeira instrução do construtor; desde o
-  Java 25, instruções que não acessam `this`/`super` podem vir antes (ver 5.6).
+- `this(...)` deve ser a primeira instrução do construtor.
 - Não existe em métodos `static`.
 - Em métodos encadeados, `return this;` habilita fluência.
 
-### throw
+### `throw`
 
 **Categoria:** tratamento de exceções.
 
@@ -4658,7 +4082,7 @@ Notas:
 - Use mensagens claras e preserve a causa: `throw new MinhaException("ctx", e)`.
 - Não use exceções para fluxo normal.
 
-### throws
+### `throws`
 
 **Categoria:** tratamento de exceções.
 
@@ -4666,7 +4090,7 @@ Declara na assinatura do método as exceções checadas que ele pode propagar.
 
 ```java
 public String ler(Path p) throws IOException {
-    return Files.readString(p);
+    return new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
 }
 
 public void compat() throws IOException, SQLException { }
@@ -4679,7 +4103,7 @@ Notas:
 - Documente com Javadoc `@throws`.
 - Sobrescrita não pode lançar exceções checadas mais amplas que a superclasse.
 
-### transient
+### `transient`
 
 **Categoria:** modificador.
 
@@ -4698,7 +4122,7 @@ Notas:
 - Só faz sentido com `Serializable`; prefira formatos explícitos (JSON) em APIs.
 - Não protege contra acesso: é só exclusão do fluxo serializado.
 
-### try
+### `try`
 
 **Categoria:** tratamento de exceções.
 
@@ -4713,7 +4137,7 @@ try {
     limpar();
 }
 
-try (var in = Files.newInputStream(p)) {   // try-with-resources
+try (InputStream in = Files.newInputStream(p)) {   // try-with-resources
     in.read();
 }
 ```
@@ -4724,7 +4148,7 @@ Notas:
 - Recursos são fechados automaticamente, em ordem inversa, mesmo com exceção.
 - Exceção do corpo é preservada; exceções do fechamento viram suprimidas.
 
-### void
+### `void`
 
 **Categoria:** tipo de retorno.
 
@@ -4740,7 +4164,7 @@ Notas:
   (`CompletableFuture<Void>`).
 - Não confunda `void` com retornar `null`.
 
-### volatile
+### `volatile`
 
 **Categoria:** modificador.
 
@@ -4765,7 +4189,7 @@ Notas:
 - Não substitui lock para invariantes de múltiplos campos.
 - Referências `volatile` publicam com segurança objetos imutáveis.
 
-### while
+### `while`
 
 **Categoria:** controle de fluxo.
 
@@ -4787,7 +4211,7 @@ Notas:
 - Para "execute ao menos uma vez", use `do/while`.
 - Evite laços infinitos sem ponto de saída claro.
 
-### true
+### `true`
 
 **Categoria:** literal booleano.
 
@@ -4804,7 +4228,7 @@ Notas:
 - Não converta para número: `(int) true` não compila.
 - `Boolean.TRUE` é o objeto wrapper correspondente.
 
-### false
+### `false`
 
 **Categoria:** literal booleano.
 
@@ -4820,7 +4244,7 @@ Notas:
 - Valor padrão de campos `boolean`.
 - `Boolean.FALSE` é o wrapper.
 
-### null
+### `null`
 
 **Categoria:** literal de referência.
 
@@ -4838,340 +4262,10 @@ Notas:
 - Acessar método/campo de `null` lança `NullPointerException`.
 - `null == null` é `true`; `null.equals(x)` lança NPE (use `x == null` ou `Objects.equals`).
 - `Optional` e coleções vazias evitam parte dos `null`s.
-- `List.of(null)` lança NPE; `HashMap` aceita chave/valor nulos
-  (`ConcurrentHashMap` não).
+- `HashMap` aceita chave/valor nulos; `ConcurrentHashMap` não.
 - Não é palavra-chave, mas é reservado.
 
-### var
-
-**Categoria:** contextual (Java 10+).
-
-Inferência de tipo para variáveis locais.
-
-```java
-var lista = new ArrayList<String>();   // ArrayList<String>
-var mapa = new HashMap<String, Integer>();
-for (var item : itens) { }
-try (var in = Files.newInputStream(p)) { }
-```
-
-Notas:
-
-- Só para variáveis locais (incluindo for e try-with-resources).
-- Precisa de inicializador; não vale para campos, parâmetros nem retorno.
-- Não é tipagem dinâmica: o tipo é fixado em compilação.
-- É contextual, não palavra-chave: `int var = 1;` continua válido, mas `var` não pode
-  mais ser nome de classe desde o Java 10.
-- Não use com `null` (`var x = null` não compila).
-- Prefira quando o lado direito deixa o tipo óbvio.
-
-### record
-
-**Categoria:** contextual (estável desde Java 16).
-
-Declara um record: classe de dados imutáveis com acessores, `equals`, `hashCode`
-e `toString` gerados.
-
-```java
-public record Cliente(long id, String nome) {
-    public Cliente {
-        Objects.requireNonNull(nome);
-        if (id <= 0) throw new IllegalArgumentException("id inválido");
-    }
-    public String nomeMaiusculo() { return nome.toUpperCase(); }
-}
-```
-
-Notas:
-
-- É uma classe `final` que estende `Record` implicitamente.
-- Componentes geram campos `private final` e acessores com o mesmo nome.
-- Construtor compacto valida sem repetir atribuições.
-- Imutabilidade superficial (coleções internas ainda podem mudar).
-- Pode implementar interfaces, ser genérico, ter métodos e campos estáticos.
-- Ótimo para DTOs, chaves e desestruturação com record patterns.
-
-### sealed
-
-**Categoria:** contextual (Java 17+).
-
-Restringe quais tipos podem estender/implementar um tipo.
-
-```java
-public sealed interface Forma permits Circulo, Quadrado { }
-public final class Circulo implements Forma { }
-public final class Quadrado implements Forma { }
-```
-
-Notas:
-
-- Requer `permits` (opcional se as subclasses estão no mesmo arquivo).
-- Subclasses diretas precisam ser `final`, `sealed` ou `non-sealed`.
-- Pode ser aplicado a classes, interfaces e abstract classes.
-- Combina com pattern matching exaustivo em `switch`.
-
-### permits
-
-**Categoria:** contextual.
-
-Lista os tipos autorizados a estender/implementar um tipo `sealed`.
-
-```java
-public sealed abstract class Animal permits Cachorro, Gato { }
-```
-
-Notas:
-
-- Nomes podem ser qualificados (`com.exemplo.Cachorro`).
-- Cada tipo listado precisa estar no mesmo módulo (ou pacote, no classpath).
-- Se omitido, o compilador infere as subclasses do mesmo arquivo.
-
-### non-sealed
-
-**Categoria:** contextual (Java 17+).
-
-Reabre a herança de um subtipo direto de um tipo `sealed`. É uma palavra com
-hífen, não um identificador.
-
-```java
-public sealed interface Forma permits Circulo, Outra { }
-public final class Circulo implements Forma { }
-public non-sealed class Outra implements Forma { }   // qualquer um pode estender
-```
-
-Notas:
-
-- Só pode ser usada em subtipo direto de `sealed`.
-- Não combine com `final` nem `sealed`.
-
-### yield
-
-**Categoria:** contextual (Java 14+).
-
-Devolve um valor de um bloco dentro de um `switch` expression.
-
-```java
-int tamanho = switch (texto) {
-    case null -> 0;
-    case "" -> 0;
-    default -> {
-        int n = texto.length();
-        yield n;
-    }
-};
-```
-
-Notas:
-
-- Só é necessário em `case X -> { ... }` com bloco que precisa produzir valor.
-- Não confunda com `Thread.yield()` (método).
-- Em `case X -> expressão`, o valor é implícito.
-
-### module
-
-**Categoria:** contextual (JPMS, Java 9+).
-
-Declara um módulo em `module-info.java`.
-
-```java
-module com.noturno.editor {
-    requires java.logging;
-    exports com.noturno.editor.api;
-}
-```
-
-Notas:
-
-- Só aparece em `module-info.java`.
-- `module` pode ser `open module` para abrir todos os pacotes à reflexão.
-- Módulos do JDK: `java.base`, `java.sql`, `java.desktop` etc.
-
-### requires
-
-**Categoria:** contextual (JPMS).
-
-Declara dependência de outro módulo.
-
-```java
-module app {
-    requires java.sql;
-    requires transitive com.noturno.docs;   // repassa a quem depende de app
-    requires static org.anotacoes;          // opcional em compilação
-}
-```
-
-Notas:
-
-- `transitive` expõe a dependência aos consumidores do seu módulo.
-- `static` é útil para dependências opcionais (anotações, drivers).
-- Sem `requires`, o pacote não é visível mesmo estando no module path.
-
-### transitive
-
-**Categoria:** contextual (JPMS).
-
-Modificador de `requires`: a dependência é repassada a quem depende do módulo atual.
-
-```java
-module editor {
-    requires transitive com.noturno.docs;   // quem usa editor também enxerga docs
-}
-```
-
-Notas:
-
-- Use quando o tipo de uma dependência aparece na API pública do módulo.
-- Sem `transitive`, consumidores precisam requerer o outro módulo diretamente.
-
-### exports
-
-**Categoria:** contextual (JPMS).
-
-Torna um pacote do módulo visível a outros módulos.
-
-```java
-module editor {
-    exports com.noturno.editor.api;
-    exports com.noturno.editor.spi to com.noturno.plugins;
-}
-```
-
-Notas:
-
-- Apenas pacotes exportados são acessíveis fora do módulo.
-- `exports ... to` limita a módulos específicos.
-- Não confunda com `opens`, que permite reflexão profunda.
-- Pacotes não exportados continuam acessíveis internamente.
-
-### opens
-
-**Categoria:** contextual (JPMS).
-
-Permite reflexão profunda (inclusive em membros privados) em um pacote.
-
-```java
-module app {
-    opens com.noturno.app.modelo;
-    opens com.noturno.app.dto to com.fasterxml.jackson.databind;
-}
-```
-
-Notas:
-
-- Necessário para frameworks que usam reflexão (Jackson, Hibernate, JUnit).
-- `open module app { }` abre todos os pacotes.
-- `exports` não implica `opens`.
-
-### to
-
-**Categoria:** contextual (JPMS).
-
-Restringe `exports`/`opens` a módulos específicos.
-
-```java
-exports com.noturno.api to com.noturno.cliente;
-opens com.noturno.modelo to hibernate.core;
-```
-
-Notas:
-
-- Lista separada por vírgula de nomes de módulos.
-- Sem `to`, o pacote é exportado/aberto para todos.
-
-### uses
-
-**Categoria:** contextual (JPMS).
-
-Declara que o módulo consome um serviço via `ServiceLoader`.
-
-```java
-module app {
-    uses com.noturno.plugin.Plugin;
-}
-
-ServiceLoader<Plugin> loader = ServiceLoader.load(Plugin.class);
-```
-
-Notas:
-
-- Par do `provides ... with`.
-- O serviço precisa estar acessível (módulo requerido/exportado).
-- Sem `uses`, o `ServiceLoader` pode não encontrar provedores do módulo.
-
-### provides
-
-**Categoria:** contextual (JPMS).
-
-Declara que o módulo oferece uma implementação de serviço.
-
-```java
-module plugins {
-    provides com.noturno.plugin.Plugin
-            with com.noturno.plugin.PluginJson, com.noturno.plugin.PluginXml;
-}
-```
-
-Notas:
-
-- A implementação precisa ter construtor público sem argumentos.
-- Lista uma ou mais implementações separadas por vírgula.
-- Consumidores devem declarar `uses` do serviço.
-
-### with
-
-**Categoria:** contextual (JPMS).
-
-Liga `provides` às implementações concretas do serviço.
-
-```java
-provides com.noturno.plugin.Plugin with com.noturno.plugin.PluginJson;
-```
-
-Notas:
-
-- Faz parte da sintaxe de `provides ... with`.
-- A guarda de padrões em `switch` usa `when`, não `with`.
-
-### open
-
-**Categoria:** contextual (JPMS).
-
-Modificador de módulo: abre todos os pacotes para reflexão.
-
-```java
-open module app {
-    requires java.sql;
-}
-```
-
-Notas:
-
-- Equivale a `opens pacote;` para cada pacote.
-- Continue exportando explicitamente os pacotes de API.
-- É comum em aplicações que usam muitos frameworks de reflexão.
-
-### when
-
-**Categoria:** contextual (Java 21+).
-
-Guarda (condição extra) em um `case` com padrão.
-
-```java
-String desc = switch (obj) {
-    case Integer i when i > 100 -> "grande";
-    case Integer i -> "inteiro";
-    case String s when s.isBlank() -> "texto vazio";
-    default -> "outro";
-};
-```
-
-Notas:
-
-- A guarda avalia depois que o padrão casa.
-- A ordem dos cases importa: o primeiro que casar vence.
-- Não confunda com `while`.
-
-### @interface
+### `@interface`
 
 **Categoria:** declaração de tipo de anotação.
 
@@ -5197,33 +4291,9 @@ Notas:
   meta-anotações disponíveis.
 - Detalhes, anotações de tipo e processamento em compilação: capítulo 14.
 
-### _
-
-**Categoria:** palavra reservada (Java 9+; padrão sem nome desde Java 21/22).
-
-Underscore sozinho não pode ser usado como identificador. No Java 21, com
-`--enable-preview` (JEP 456), `_` passou a ser palavra-chave reservada e a indicar
-variáveis/padrões sem nome; no Java 22 o recurso foi finalizado, tornando
-`int _ = 1;` um erro de compilação.
-
-```java
-// inválido no Java 22+:
-// int _ = 10;
-
-// válido em pattern matching (Java 21 preview / Java 22+): ignora o componente
-// case Ponto(int x, _) -> ...
-// try { ... } catch (IOException _) { ... }
-```
-
-Notas:
-
-- Use nomes significativos; `_` serve apenas para descartar valores sem uso.
-- Entre Java 9 e 20, declarar `_` como nome de variável gerava erro ou aviso de
-  depreciação, mas ainda não havia padrão sem nome.
-
 ---
 
-## 21. Glossário
+## 20. Glossário
 
 | Termo | Definição |
 |---|---|
@@ -5232,12 +4302,10 @@ Notas:
 | **Annotation processing** | Processamento de anotações pelo `javac` em tempo de compilação, capaz de gerar código sem reflexão em runtime. |
 | **Autoboxing** | Conversão automática entre primitivo e wrapper (`int` ↔ `Integer`). |
 | **Bean** | Objeto com campos, construtor sem args e getters/setters (convenção de frameworks). |
-| **Cleaner** | Mecanismo de limpeza de recursos não gerenciados quando um objeto se torna inalcançável; substitui `finalize()`. |
 | **Bytecode** | Instruções intermediárias produzidas pelo `javac` e executadas pela JVM. |
 | **Checked exception** | Exceção que o compilador exige tratar ou declarar. |
 | **Classpath** | Lista de diretórios/jars onde a JVM procura classes. |
 | **Classe** | Molde que define estado (campos) e comportamento (métodos) de objetos. |
-| **Compact source file** | Arquivo `.java` do Java 25 sem declaração de classe, com `void main()` em classe implícita. |
 | **Concorrência** | Execução intercalada de tarefas que compartilham recursos. |
 | **DAO / Repository** | Padrões que isolam acesso a dados. |
 | **Deadlock** | Impasse em que threads esperam recursos umas das outras eternamente. |
@@ -5248,7 +4316,6 @@ Notas:
 | **Escopo** | Região do código onde um nome é visível. |
 | **Exceção** | Evento anormal que interrompe o fluxo normal, representado por um objeto `Throwable`. |
 | **Expressão** | Combinação de valores/operadores que produz um resultado. |
-| **FFM API** | *Foreign Function & Memory API* (`java.lang.foreign`): chama código nativo e acessa memória fora do heap sem JNI. |
 | **Garbage collector** | Componente da JVM que libera objetos inalcançáveis. |
 | **Heap** | Área de memória onde vivem os objetos. |
 | **Heap pollution** | Referência tipada que aponta para objeto de tipo incompatível devido a erasure/generics (ex.: varargs genéricos). |
@@ -5256,30 +4323,21 @@ Notas:
 | **Imutável** | Objeto cujo estado não muda após a construção. |
 | **Interface funcional** | Interface com exatamente um método abstrato. |
 | **JEP** | *JDK Enhancement Proposal*: proposta/documento que especifica cada evolução do JDK. |
-| **JFR** | *Java Flight Recorder*: gravação de eventos de diagnóstico de baixo overhead da JVM. |
 | **JIT** | Compilação just-in-time de bytecode para código de máquina. |
 | **JDK / JRE / JVM** | Kit de desenvolvimento / ambiente de execução / máquina virtual. |
 | **JSpecify** | Especificação comum de anotações de nulidade (`@NullMarked`, `@Nullable`) para analisadores estáticos. |
-| **JPMS** | Java Platform Module System (módulos). |
 | **LTS** | Long-Term Support: versão com suporte estendido. |
 | **Lambda** | Função anônima que implementa uma interface funcional. |
 | **Método** | Comportamento definido em uma classe/interface. |
-| **MethodHandle / VarHandle** | Referências tipadas e otimizáveis a métodos/campos (java.lang.invoke), alternativa mais rápida à reflexão clássica. |
-| **Module path** | Caminho de módulos JPMS, distinto do classpath clássico. |
+| **MethodHandle** | Referência tipada e otimizável a métodos (java.lang.invoke), alternativa mais rápida à reflexão clássica. |
 | **Null** | Referência ausente; acesso a ela causa `NullPointerException`. |
 | **Objeto** | Instância de uma classe. |
 | **Overload / Override** | Sobrecarga (assinatura diferente) / sobrescrita (reescreve herança). |
 | **POJO** | Plain Old Java Object: classe simples sem dependências de framework. |
 | **Polimorfismo** | Mesma operação com implementações diferentes por tipo. |
-| **Pinning** | Fixação de uma virtual thread a uma carrier platform thread durante `synchronized` com I/O bloqueante. |
-| **Preview** | Recurso que pode mudar ou sumir antes de ser estável; exige `--enable-preview` no JDK da versão. |
-| **Record** | Classe de dados com componentes imutáveis e métodos gerados. |
-| **Record pattern** | Padrão que desestrutura os componentes de um record em `instanceof`/`switch`. |
 | **Refatoração** | Mudança estrutural sem alterar comportamento observável. |
-| **ScopedValue** | Valor imutável vinculado a um escopo dinâmico de execução e propagado a tarefas filhas (Java 25). |
-| **SequencedCollection** | Coleção com ordem bem definida e operações `getFirst`/`getLast`/`reversed` (Java 21+). |
 | **Serialização** | Converter objeto em bytes (ou formato textual) e vice-versa. |
-| **ServiceLoader** | Mecanismo de descoberta de implementações de serviço (`uses`/`provides` ou `META-INF/services`). |
+| **ServiceLoader** | Mecanismo de descoberta de implementações de serviço via `META-INF/services`. |
 | **Stream** | Pipeline declarativo e lazy de elementos. |
 | **Thread** | Unidade de execução concorrente. |
 | **Thread-safe** | Código que funciona corretamente com múltiplas threads. |
@@ -5287,12 +4345,11 @@ Notas:
 | **Unchecked exception** | `RuntimeException`/`Error`: não exigida pelo compilador. |
 | **Varargs** | Parâmetro variádico (`String... args`), recebido como array. |
 | **Virtual machine** | Software que executa bytecode (JVM). |
-| **Virtual thread** | Thread leve gerenciada pela JVM, econômica para tarefas bloqueantes de I/O (Java 21+). |
 | **Wrapper** | Classe que envolve um primitivo (`Integer`, `Double`). |
 
 ---
 
-## 22. Erros comuns de compilação e execução
+## 21. Erros comuns de compilação e execução
 
 ### cannot find symbol
 
@@ -5392,9 +4449,6 @@ Acessou método/campo de referência nula.
 String s = null;
 // s.length();                        // NPE
 if (s != null) s.length();
-
-// Java 14+ ajuda na mensagem com detalhes:
-// "Cannot invoke String.length() because s is null"
 ```
 
 Estratégias: validar cedo (`Objects.requireNonNull`), usar `Optional`, retornar
@@ -5413,31 +4467,18 @@ if (o instanceof Integer i) { }        // teste antes
 ### UnsupportedClassVersionError
 
 Bytecode compilado com JDK mais novo que o JDK que tenta executá-lo
-(`class file version 65.0`, por exemplo, é Java 21). Compile com `--release N`
-compatível com o ambiente de produção ou atualize o JRE/JDK de execução.
+(`class file version 52.0`, por exemplo, é Java 8). Compile com `-source`/`-target`
+compatíveis com o ambiente de produção ou atualize o JRE/JDK de execução.
 
 ### NoClassDefFoundError x ClassNotFoundException
 
 | Erro | Momento | Causa típica |
 |---|---|---|
-| `ClassNotFoundException` | `Class.forName(...)` / class loader | nome não encontrado no classpath/module path |
+| `ClassNotFoundException` | `Class.forName(...)` / class loader | nome não encontrado no classpath |
 | `NoClassDefFoundError` | resolução/linkagem ou inicialização | faltou dependência em runtime, ou a classe falhou ao inicializar (`ExceptionInInitializerError` antes) |
 
 Não são o mesmo problema: o primeiro é checado ao carregar por nome; o segundo é
 um `Error` lançado quando a JVM tenta vincular uma classe que já era esperada.
-
-### InaccessibleObjectException e IllegalAccessException
-
-- `IllegalAccessException`: `setAccessible(true)` ou `invoke` sem permissão de acesso.
-- `InaccessibleObjectException` (Java 9+): reflexão profunda em pacote não aberto pelo
-  módulo (`opens` ausente).
-
-```text
-module app does not "opens com.exemplo.modelo" to module com.fasterxml.jackson.databind
-```
-
-Correção: declare `opens com.exemplo.modelo to <modulo>;` no `module-info.java`,
-ou `--add-opens` como medida temporária. Detalhes no capítulo 14 e 15.
 
 ### InvocationTargetException
 
@@ -5455,8 +4496,8 @@ lista.removeIf(String::isEmpty);      // correto
 
 ### UnsupportedOperationException
 
-Operação não suportada pela implementação: `List.of(...).add(...)`,
-`Arrays.asList(...).remove(...)`, `Collections.unmodifiableList(...).add(...)`.
+Operação não suportada pela implementação: `Arrays.asList(...).remove(...)`,
+`Collections.unmodifiableList(...).add(...)`.
 
 Solução: copie para uma coleção mutável: `new ArrayList<>(lista)`.
 
@@ -5507,7 +4548,7 @@ Método chamado em estado inválido: stream reutilizado,
 ### NoSuchElementException
 
 Acesso a um elemento inexistente: `Optional.get()` sem valor, `Iterator.next()` sem
-`hasNext()`, `ScopedValue.get()` fora do escopo, `StringTokenizer.nextToken()` no fim.
+`hasNext()`, `StringTokenizer.nextToken()` no fim.
 Use `orElse`/`orElseThrow` com mensagem em `Optional`, e verifique `hasNext()`.
 
 ### InvalidClassException
@@ -5517,20 +4558,9 @@ confere com a versão da classe gravada ou o fluxo está corrompido/inseguro. Pr
 formatos explícitos (JSON) e mantenha `serialVersionUID` estável quando precisar
 manter compatibilidade.
 
-### FindException / module not found (JPMS)
-
-```text
-java.lang.module.FindException: Module xxx not found
-Error occurred during initialization of boot layer
-```
-
-Módulo ausente no `--module-path`, nome errado em `requires`, ou jar sem
-`module-info.java` tratado como módulo automático com nome derivado do arquivo.
-Verifique `java --list-modules` e `jar --describe-module --file=lib.jar`.
-
 ---
 
-## 23. Cheat sheet
+## 22. Cheat sheet
 
 ### Tipos
 
@@ -5550,10 +4580,9 @@ byte(8) short(16) int(32) long(64) float(32) double(64) char(16) boolean
 ```bash
 javac MinhaClasse.java
 java MinhaClasse
-java MinhaClasse.java          # executa fonte direto
-jar --create --file app.jar --main-class MinhaClasse -C out .
+jar cf app.jar -C out .
+jar cfe app.jar MinhaClasse -C out .
 java -jar app.jar
-jshell
 mvn clean test
 gradle test
 ```
@@ -5562,7 +4591,7 @@ gradle test
 
 ```java
 if (c) { } else if (d) { } else { }
-switch (x) { case A -> ...; default -> ...; }
+switch (x) { case A: ...; break; default: ...; }
 while (c) { }
 do { } while (c);
 for (int i = 0; i < n; i++) { }
@@ -5590,7 +4619,7 @@ List<String> l = new ArrayList<>();       // ordenada, duplicados
 Set<String> s = new HashSet<>();          // sem duplicados
 Map<String, Integer> m = new HashMap<>(); // chave -> valor
 Deque<String> d = new ArrayDeque<>();     // fila/pilha
-List<String> imutavel = List.of("a", "b");
+List<String> imutavel = Collections.unmodifiableList(Arrays.asList("a", "b"));
 ```
 
 ### Streams
@@ -5619,11 +4648,11 @@ DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 ### Arquivos
 
 ```java
-Path p = Path.of("arquivo.txt");
-String todo = Files.readString(p);
-List<String> linhas = Files.readAllLines(p);
-Files.writeString(p, "texto");
-try (var r = Files.newBufferedReader(p)) { }
+Path p = Paths.get("arquivo.txt");
+String todo = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
+List<String> linhas = Files.readAllLines(p, StandardCharsets.UTF_8);
+Files.write(p, "texto".getBytes(StandardCharsets.UTF_8));
+try (BufferedReader r = Files.newBufferedReader(p, StandardCharsets.UTF_8)) { }
 try (Stream<Path> s = Files.list(p.getParent())) { }
 ```
 
@@ -5634,17 +4663,13 @@ Thread t = new Thread(() -> { }); t.start(); t.join();
 ExecutorService pool = Executors.newFixedThreadPool(4);
 Future<Integer> f = pool.submit(() -> 42);
 pool.shutdown();
-
-try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {
-    exec.submit(() -> { });
-}
 CompletableFuture<String> cf = CompletableFuture.supplyAsync(() -> "x");
 ```
 
 ### Exceções
 
 ```java
-try (var recurso = abrir()) {
+try (Recurso recurso = abrir()) {
     usar(recurso);
 } catch (IOException | SQLException e) {
     throw new RuntimeException("contexto", e);
@@ -5667,16 +4692,6 @@ static <K, V> Map<K, V> mapa() { return new HashMap<>(); }
 ```text
 imutável > thread confinada > sincronizado > lock > lock pessimista
 AtomicInteger, synchronized, ReentrantLock, BlockingQueue, ConcurrentHashMap
-virtual threads: para I/O bloqueante em massa
-```
-
-### Record e sealed
-
-```java
-public record Ponto(int x, int y) { }
-public sealed interface Forma permits Circulo, Quadrado { }
-public final class Circulo implements Forma { }
-public non-sealed class Outra implements Forma { }
 ```
 
 ### BigDecimal, Optional e datas úteis
@@ -5710,33 +4725,6 @@ for (Method m : c.getDeclaredMethods()) {
 }
 Method m = c.getDeclaredMethod("salvar");
 m.invoke(c.getDeclaredConstructor().newInstance());
-```
-
-### Módulos, HTTP e ScopedValue
-
-```java
-// module-info.java
-module app {
-    requires java.net.http;
-    requires java.logging;
-    exports com.exemplo.api;
-    opens com.exemplo.modelo to com.fasterxml.jackson.databind;
-    uses com.exemplo.Plugin;
-    provides com.exemplo.Plugin with com.exemplo.PluginPadrao;
-}
-
-// Java 25: arquivo-fonte compacto
-import module java.base;
-void main() { System.out.println("oi"); }
-
-// HttpClient (Java 11+)
-HttpResponse<String> r = HttpClient.newHttpClient().send(
-    HttpRequest.newBuilder(URI.create("https://api.exemplo.com")).GET().build(),
-    HttpResponse.BodyHandlers.ofString());
-
-// ScopedValue (Java 25)
-private static final ScopedValue<String> USER = ScopedValue.newInstance();
-ScopedValue.where(USER, "ana").run(() -> atender());
 ```
 
 ### JUnit 5
